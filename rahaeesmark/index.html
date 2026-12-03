@@ -268,6 +268,8 @@
   .acct-menu button:hover, .acct-menu button:focus-visible { background: var(--accent-soft); }
   .acct-menu button.danger { color: var(--warm); }
   .auth-dialog { margin: auto; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); padding: 0; width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .remember { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); margin: -2px 0 14px; cursor: pointer; }
+  .remember input { width: 16px; height: 16px; accent-color: var(--accent); padding: 0; }
   .auth-dialog::backdrop { background: rgba(0,0,0,.65); }
   /* ---------- Trennid ---------- */
   .wk-big { font-size: clamp(52px, 8vw, 88px); }
@@ -1496,7 +1498,10 @@
     "Teavitused on brauseris keelatud. Luba need brauseri aadressiriba lukuikoonilt – seni näidatakse meeldetuletusi äpi sees.": "Notifications are blocked in your browser. Allow them via the lock icon in the address bar – until then reminders are shown inside the app.",
 
     // Konto
-    "Konto": "Account", "Konto menüü": "Account menu", "Konto seaded": "Account settings", "Sulge": "Close", "Sisse logitud": "Signed in", "Pole sisse logitud": "Not signed in",
+    "Konto": "Account", "Jäta mind meelde": "Remember me", "Andmed uuendati teisest seadmest.": "Data updated from another device.",
+    "Muudatused salvestatakse kontole automaatselt. Teises seadmes (nt telefonis) ava sama leht ja logi sama kontoga sisse – näed samu andmeid.": "Changes are saved to your account automatically. On another device (e.g. your phone) open the same page and sign in with the same account – you'll see the same data.",
+    "Finnhubi API võti jääb ainult sellesse seadmesse.": "The Finnhub API key stays on this device only.",
+    "Konto menüü": "Account menu", "Konto seaded": "Account settings", "Sulge": "Close", "Sisse logitud": "Signed in", "Pole sisse logitud": "Not signed in",
     "Konto abil on sinu andmed turvaliselt pilves ja saad neid kasutada mitmes seadmes. Sõbrad saavad luua oma konto – igaüks näeb ainult enda andmeid.": "With an account your data is stored securely in the cloud and you can use it on several devices. Friends can create their own accounts – everyone only sees their own data.",
     "Kontode jaoks on vaja tasuta Supabase'i andmebaasi. Lehe omanik seadistab selle ühe korra (umbes 5 minutit) – juhend on failis KONTOD.md.": "Accounts need a free Supabase database. The site owner sets it up once (about 5 minutes) – see KONTOD.md for instructions.",
     "Seni hoitakse andmeid ainult selles seadmes.": "Until then, data is kept only on this device.",
@@ -3482,8 +3487,21 @@
     const url = (c.supabaseUrl || o.url || "").replace(/\/+$/, ""), key = c.supabaseAnonKey || o.key || "";
     return url && key ? { url, key, fromFile: !!c.supabaseUrl } : null;
   };
-  let session = null; try { session = JSON.parse(localStorage.getItem(SESS)); } catch (e) {}
-  const setSession = s => { session = s; try { s ? localStorage.setItem(SESS, JSON.stringify(s)) : localStorage.removeItem(SESS); } catch (e) {} };
+  // "Jäta mind meelde": sessioon localStorage'is (püsib ka pärast brauseri sulgemist); muidu sessionStorage'is.
+  // Sessioon uuendatakse värskendusvõtmega automaatselt, nii et meeldejäetud seadmes ei pea uuesti sisse logima.
+  let session = null, sessionPersist = true;
+  try {
+    session = JSON.parse(localStorage.getItem(SESS));
+    if (!session) { session = JSON.parse(sessionStorage.getItem(SESS)); if (session) sessionPersist = false; }
+  } catch (e) {}
+  const setSession = (s, persist) => {
+    if (persist != null) sessionPersist = persist;
+    session = s;
+    try {
+      localStorage.removeItem(SESS); sessionStorage.removeItem(SESS);
+      if (s) (sessionPersist ? localStorage : sessionStorage).setItem(SESS, JSON.stringify(s));
+    } catch (e) {}
+  };
   let syncState = { status: "idle", at: null, error: "" }, lastPushed = null, pushTimer = null;
 
   async function sb(path, { method = "GET", body, auth = true, headers = {} } = {}, retried) {
@@ -3544,7 +3562,26 @@
     } catch (e) { syncState = { status: "error", at: syncState.at, error: e.message }; }
     renderSyncStatus();
   }
-  const schedulePush = () => { if (!session || !sbConf()) return; clearTimeout(pushTimer); pushTimer = setTimeout(() => pushRemote(), 2500); };
+  const schedulePush = () => { if (!session || !sbConf()) return; clearTimeout(pushTimer); pushTimer = setTimeout(() => { pushTimer = null; pushRemote(); }, 2500); };
+  // Too teise seadme muudatused: äpi avamisel, lehele naastes ja iga minuti järel.
+  // Kui selles seadmes on veel saatmata muudatusi, saadetakse need enne, et midagi üle ei kirjutataks.
+  let syncBusy = false;
+  async function syncFromRemote(quiet) {
+    if (!session || !sbConf() || syncBusy) return;
+    syncBusy = true;
+    try {
+      if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; await pushRemote(); return; }
+      const remote = await pullRemote(), rt = remote ? Date.parse(remote.updated_at) : 0;
+      if (remote && remote.data && rt > (state.syncedAt || 0) + 1000) {
+        applyRemote(remote.data); state.syncedAt = rt; localSave();
+        syncState = { status: "ok", at: Date.now(), error: "" };
+        if (!quiet) toast(t("Andmed uuendati teisest seadmest."));
+      } else await pushRemote();
+    } catch (e) { syncState = { status: "error", at: syncState.at, error: e.message }; }
+    finally { syncBusy = false; renderSyncStatus(); }
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncFromRemote(); });
+  setInterval(() => { if (!document.hidden) syncFromRemote(); }, 60 * 1000);
   function applyRemote(data) {
     const keepPrices = {}; (state.holdings || []).forEach(h => keepPrices[h.symbol] = h);
     const loc = { ...S };
@@ -3574,12 +3611,7 @@
   }
   async function startupSync() {
     if (!session || !sbConf()) return;
-    try {
-      const remote = await pullRemote();
-      const rt = remote ? Date.parse(remote.updated_at) : 0;
-      if (remote && remote.data && rt > (state.syncedAt || 0) + 1000) { applyRemote(remote.data); state.syncedAt = rt; localSave(); syncState = { status: "ok", at: Date.now(), error: "" }; }
-      else await pushRemote();
-    } catch (e) { syncState = { status: "error", at: null, error: e.message }; }
+    await syncFromRemote(true);
     renderAccount();
   }
 
@@ -3673,6 +3705,7 @@
           <div class="field"><label for="${p}authEmail">${esc(t("E-post"))}</label><input id="${p}authEmail" data-f="email" type="email" autocomplete="email" required></div>
           <div class="field"><label for="${p}authPw">${esc(t("Parool"))}</label><input id="${p}authPw" data-f="pw" type="password" minlength="6" autocomplete="${authMode === "signup" ? "new-password" : "current-password"}" required>
             ${authMode === "signup" ? `<span class="note" style="margin:0">${esc(t("Vähemalt 6 tähemärki."))}</span>` : ""}</div>
+          <label class="remember"><input type="checkbox" data-f="remember" id="${p}remember" checked> ${esc(t("Jäta mind meelde"))}</label>
           <button class="btn block" type="submit" id="${p}authBtn" data-f="btn">${esc(authMode === "signup" ? t("Loo konto") : t("Logi sisse"))}</button>
           ${authMode === "login" ? `<button class="link-btn" type="button" id="${p}forgotPw" data-act="forgot" style="margin-top:12px">${esc(t("Unustasid parooli?"))}</button>` : ""}
           <div class="inv-msg" id="${p}authMsg" data-f="msg"></div>
@@ -3685,7 +3718,8 @@
           <button class="btn ghost sm" type="button" id="${p}syncNow" data-act="sync">${esc(t("Sünkrooni kohe"))}</button>
           <button class="btn ghost sm" type="button" id="${p}logout" data-act="logout">${esc(t("Logi välja"))}</button>
         </div>
-        <p class="note" style="margin-top:14px">${esc(t("Muudatused salvestatakse kontole automaatselt. Finnhubi API võti jääb ainult sellesse seadmesse."))}</p>`;
+        <p class="note" style="margin-top:14px">${esc(t("Muudatused salvestatakse kontole automaatselt. Teises seadmes (nt telefonis) ava sama leht ja logi sama kontoga sisse – näed samu andmeid."))}</p>
+        <p class="note">${esc(t("Finnhubi API võti jääb ainult sellesse seadmesse."))}</p>`;
   }
   function renderAccount() {
     ACCT_ROOTS.forEach(([id, p]) => { const box = document.getElementById(id); if (box) box.innerHTML = acctHTML(p); });
@@ -3704,7 +3738,7 @@
       if (tab) { authMode = tab.dataset.m; renderAccount(); f("email")?.focus(); return; }
       const act = e.target.closest("[data-act]")?.dataset.act;
       if (act === "logout") { await doLogout(); return; }
-      if (act === "sync") { await pushRemote(true); return; }
+      if (act === "sync") { await syncFromRemote(); return; }
       if (act === "forgot") {
         const email = f("email").value.trim(), msg = f("msg");
         if (!email) { msg.textContent = t("Sisesta kõigepealt oma e-post."); msg.classList.add("bad"); return; }
@@ -3725,11 +3759,11 @@
       try {
         if (authMode === "signup") {
           const j = await sb("/auth/v1/signup", { method: "POST", auth: false, body: { email, password } });
-          if (j && j.access_token) { setSession(withExpiry(j)); await afterLogin(); closeAuthDialog(); toast(t("Konto loodud!")); }
+          if (j && j.access_token) { setSession(withExpiry(j), f("remember")?.checked !== false); await afterLogin(); closeAuthDialog(); toast(t("Konto loodud!")); }
           else { authMode = "login"; renderAccount(); const m2 = f("msg"); if (m2) m2.textContent = t("Konto loodud! Kinnita oma e-post (vaata postkasti) ja logi siis sisse."); }
         } else {
           const j = await sb("/auth/v1/token?grant_type=password", { method: "POST", auth: false, body: { email, password } });
-          setSession(withExpiry(j)); await afterLogin(); closeAuthDialog(); toast(t("Tere tulemast tagasi!"));
+          setSession(withExpiry(j), f("remember")?.checked !== false); await afterLogin(); closeAuthDialog(); toast(t("Tere tulemast tagasi!"));
         }
       } catch (err) { msg.textContent = err.message; msg.classList.add("bad"); }
       finally { if (document.body.contains(btn)) btn.disabled = false; }
@@ -3771,7 +3805,7 @@
   topMenu.addEventListener("click", async e => {
     const a = e.target.closest("[data-top]")?.dataset.top; if (!a) return;
     closeTopMenu();
-    if (a === "sync") await pushRemote(true);
+    if (a === "sync") await syncFromRemote();
     else if (a === "settings") { showPage("settings"); document.getElementById("accountPanel").scrollIntoView({ behavior: "smooth", block: "start" }); }
     else if (a === "logout") await doLogout();
   });
