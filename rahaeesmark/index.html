@@ -271,6 +271,17 @@
   .remember { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); margin: -2px 0 14px; cursor: pointer; }
   .remember input { width: 16px; height: 16px; accent-color: var(--accent); padding: 0; }
   .auth-dialog::backdrop { background: rgba(0,0,0,.65); }
+  .file-pick { display: flex; max-width: 100%; box-sizing: border-box; overflow: hidden; align-items: center; gap: 10px; border: 1px dashed var(--line-strong); padding: 12px 16px; cursor: pointer; font-size: 14px; color: var(--ink-2); }
+  .file-pick:hover, .file-pick:focus-within { border-color: var(--accent); color: var(--ink); }
+  .file-pick input { font: inherit; color: var(--ink-2); background: transparent; border: none; padding: 0; width: 100%; min-width: 0; }
+  .file-pick input:focus { box-shadow: none; }
+  .file-pick span { display: none; }
+  .imp-preview { margin: 14px 0; overflow-x: auto; }
+  .imp-table th, .imp-table td { padding: 8px 10px; font-size: 13px; }
+  .imp-tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border: 1px solid var(--line-strong); color: var(--ink-2); white-space: nowrap; }
+  .imp-tag.live { border-color: var(--accent); color: var(--accent); }
+  .file-p { line-height: 1.3; }
+  #impDo { margin-top: 4px; }
   /* ---------- Trennid ---------- */
   .wk-big { font-size: clamp(52px, 8vw, 88px); }
   .wk-big small { font-size: .4em; color: var(--muted); margin-left: 8px; font-weight: 500; }
@@ -1051,6 +1062,19 @@
           </details>
         </div>
       </div>
+
+      <!-- Import Excelist -->
+      <div class="panel" style="margin-top:20px" id="importPanel">
+        <div class="panel-head"><h2>Impordi Excelist</h2><span class="head-note">.xlsx või .csv</span></div>
+        <div class="panel-body">
+          <p class="note">Vali oma portfelli Exceli fail. Äpp leiab tabelist veerud <b>Ticker</b>, <b>Shares</b>, <b>Currency</b>, <b>Current Price</b>, <b>Avg Cost</b> jne (sobivad ka eestikeelsed: Sümbol, Aktsiaid, Valuuta, Hind, Ostuhind). Kui Excelit muudad, impordi sama fail uuesti – olemasolevad aktsiad uuenevad, topelt ei tule.</p>
+          <label class="file-pick"><input type="file" id="impFile" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"><span>Vali fail…</span></label>
+          <div id="impPreview" class="imp-preview"></div>
+          <label class="remember" id="impReplaceRow" hidden><input type="checkbox" id="impReplace"> Eemalda portfellist aktsiad, mida failis pole</label>
+          <button class="btn" type="button" id="impDo" hidden>Impordi</button>
+          <div class="inv-msg" id="impMsg"></div>
+        </div>
+      </div>
     </section>
 
     <!-- ================= TRENNID ================= -->
@@ -1477,6 +1501,18 @@
     "Trenni ei saa lisada tulevikku.": "You can't add a workout in the future.", "1,5 h": "1.5 h", "Kirjuta, mis trenn see oli.": "Write which workout it was.",
     "Trenn muudetud.": "Workout updated.", "Nädala eesmärk täidetud!": "Weekly goal reached!", "Trenn lisatud: {x}, {d}.": "Workout added: {x}, {d}.",
     "Kustutada trenn „{x}“ ({d})?": "Delete workout “{x}” ({d})?",
+    "Impordi Excelist": "Import from Excel", ".xlsx või .csv": ".xlsx or .csv",
+    "Vali oma portfelli Exceli fail. Äpp leiab tabelist veerud": "Choose your portfolio Excel file. The app finds the columns",
+    "jne (sobivad ka eestikeelsed: Sümbol, Aktsiaid, Valuuta, Hind, Ostuhind). Kui Excelit muudad, impordi sama fail uuesti – olemasolevad aktsiad uuenevad, topelt ei tule.": "etc. (Estonian names work too). When you change the Excel file, import it again – existing stocks are updated, not duplicated.",
+    "Vali fail…": "Choose file…", "Eemalda portfellist aktsiad, mida failis pole": "Remove stocks that aren't in the file", "Impordi": "Import",
+    "Impordi {n} aktsia": "Import {n} stock", "Impordi {n} aktsiat": "Import {n} stocks", "Hinnad": "Prices", "Reaalajas": "Live", "Failist": "From file",
+    "uuendatakse": "will update", "uus": "new", "Hind failist": "Price from file", "failist": "from file", "Hind ({c})": "Price ({c})",
+    "Valmis: {a} uut, {u} uuendatud{r}.": "Done: {a} new, {u} updated{r}.", "{n} eemaldatud": "{n} removed",
+    "USA aktsiad saavad reaalajas hinnad, kui lisad API võtme; seni kasutatakse faili hinda.": "US stocks get live prices once you add an API key; until then the file price is used.",
+    "USA aktsiate hinnad uuenevad reaalajas.": "US stock prices update in real time.",
+    "See ei ole Exceli (.xlsx) fail.": "This isn't an Excel (.xlsx) file.",
+    "Seda faili ei saanud lugeda. Salvesta see Excelis CSV-na ja proovi uuesti.": "Couldn't read this file. Save it as CSV in Excel and try again.",
+    "Failist ei leitud aktsiaid. Kontrolli, et päises oleks vähemalt veerud „Ticker“ ja „Shares“ (või „Sümbol“ ja „Aktsiaid“).": "No stocks found in the file. Make sure the header has at least the columns “Ticker” and “Shares”.",
     "Spordiala": "Sport", "Otsi spordiala, nt judo": "Search for a sport, e.g. judo", "Sirvi kõiki alasid": "Browse all sports",
     "Sirvi kõiki alasid ({n})": "Browse all sports ({n})", "Minu alad": "My sports", "+ Lisa uus spordiala „{x}“": "+ Add new sport “{x}”",
     "Uus spordiala „{x}“ lisatud.": "New sport “{x}” added.", "Otsi spordiala või lisa uus.": "Search for a sport or add a new one.",
@@ -1885,7 +1921,9 @@
 
   const holdingValue = h => h.manual ? (h.value || 0) : (h.shares || 0) * (h.priceEur || 0);
   // Eesmärgi arvestusse lähevad ainult päris hinnad (ja käsitsi lisatud vara), mitte demohinnad.
-  const goalValue = h => h.manual ? (h.value || 0) : (h.demo || isDemo() ? 0 : holdingValue(h));
+  // Hind failist (Excel/CSV import): USA aktsiatel kasutatakse API võtmega reaalajas hinda, muidu faili hinda.
+  const filePriced = h => !h.manual && h.priceManual && !(h.liveCapable && !isDemo());
+  const goalValue = h => h.manual ? (h.value || 0) : filePriced(h) ? holdingValue(h) : (h.demo || isDemo() ? 0 : holdingValue(h));
   const invTotal = () => (state.holdings || []).reduce((s, h) => s + goalValue(h), 0);
   function costEur(h) {
     if (h.manual) return h.invested ?? h.value;
@@ -1898,6 +1936,7 @@
     try { return Number(n).toLocaleString(LOC, { style: "currency", currency: cur || "EUR", maximumFractionDigits: 2 }); }
     catch (e) { return round2(n).toLocaleString(LOC) + " " + (cur || ""); }
   };
+  const moneyP = (n, cur, d) => { try { return Number(n).toLocaleString(LOC, { style: "currency", currency: cur || "EUR", minimumFractionDigits: 2, maximumFractionDigits: d }); } catch (e) { return money(n, cur); } };
   const signed = (n, fmt) => (n > 0.004 ? "+" : n < -0.004 ? "−" : "") + fmt(Math.abs(n));
   const pctStr = n => signed(n, v => v.toLocaleString(LOC, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%");
   const tone = n => n > 0.004 ? "good" : n < -0.004 ? "warm" : "";
@@ -2058,7 +2097,7 @@
   function applyTick(sym, p, t) {
     let hit = false;
     (state.holdings || []).forEach(h => {
-      if (h.manual || h.symbol !== sym || !h.fx || !(p > 0)) return;
+      if (h.manual || filePriced(h) || h.symbol !== sym || !h.fx || !(p > 0)) return;
       if (h.price && p !== h.price) lastMoves[h.id] = p > h.price ? "up" : "down";
       h.price = p; h.priceEur = p * h.fx;
       if (h.prevClose) { h.change = p - h.prevClose; h.dayPct = h.change / h.prevClose * 100; }
@@ -2068,7 +2107,7 @@
     if (hit) { pushHist(sym, p); dirty = true; lastTickAt = Date.now(); }
   }
 
-  const wantedSymbols = () => new Set((state.holdings || []).filter(h => !h.manual && h.symbol).map(h => h.symbol));
+  const wantedSymbols = () => new Set((state.holdings || []).filter(h => !h.manual && h.symbol && !filePriced(h)).map(h => h.symbol));
   function streamSync() {
     if (isDemo() || document.hidden || !wantedSymbols().size) { streamStop(); return; }
     if (!ws) { if (!wsTimer) streamStart(); return; }
@@ -2144,13 +2183,177 @@
     if (!silent) pfMsg("");
     const errors = [];
     for (const h of list) {
-      try { applyQuote(h, await provider.quote(h.symbol, h.currency || "USD")); }
-      catch (e) { errors.push(e.message); }
+      try {
+        if (filePriced(h)) {
+          if (!h.filePrice) continue;
+          applyQuote(h, { price: h.filePrice, change: 0, dayPct: null, time: h.filePriceTime || Date.now(), fx: await fxToEur(h.currency || "EUR") });
+          h.demo = false;
+        } else applyQuote(h, await provider.quote(h.symbol, h.currency || "USD"));
+      } catch (e) {
+        // Reaalajas hinda ei saadud: kui failis on hind, kasuta seda.
+        if (h.filePrice) { try { applyQuote(h, { price: h.filePrice, change: 0, dayPct: null, time: h.filePriceTime || Date.now(), fx: await fxToEur(h.currency || "EUR") }); h.demo = false; continue; } catch (_) {} }
+        errors.push(e.message);
+      }
     }
     refreshing = false; btn.classList.remove("busy");
     save(); renderMoney();
     if (errors.length) pfMsg(errors[0], true);
   }
+
+  // ---------- Import Excelist / CSV-st ----------
+  // Loeb .xlsx (ilma väliste teekideta: zip + brauseri DecompressionStream) või .csv faili, leiab päiserea
+  // (nt "Ticker", "Shares") ja teeb igast reast positsiooni. Sama faili uuesti importides olemasolevad uuenevad.
+  // USA börsi aktsiad saavad API võtmega reaalajas hinna; teised (Tallinn, Vilnius, Stockholm …) hinna failist.
+  async function readXlsx(buf) {
+    const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+    let eocd = -1;
+    for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error(t("See ei ole Exceli (.xlsx) fail."));
+    const files = {};
+    for (let k = 0, off = dv.getUint32(eocd + 16, true), n = dv.getUint16(eocd + 10, true); k < n; k++) {
+      const nlen = dv.getUint16(off + 28, true), xlen = dv.getUint16(off + 30, true), clen = dv.getUint16(off + 32, true);
+      files[dec.decode(u8.subarray(off + 46, off + 46 + nlen))] = { method: dv.getUint16(off + 10, true), size: dv.getUint32(off + 20, true), lho: dv.getUint32(off + 42, true) };
+      off += 46 + nlen + xlen + clen;
+    }
+    const read = async name => {
+      const f = files[name]; if (!f) return null;
+      const start = f.lho + 30 + dv.getUint16(f.lho + 26, true) + dv.getUint16(f.lho + 28, true), data = u8.subarray(start, start + f.size);
+      if (f.method === 0) return dec.decode(data);
+      if (f.method !== 8 || typeof DecompressionStream === "undefined") throw new Error(t("Seda faili ei saanud lugeda. Salvesta see Excelis CSV-na ja proovi uuesti."));
+      return dec.decode(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    };
+    const xml = s => new DOMParser().parseFromString(s, "application/xml");
+    const ss = await read("xl/sharedStrings.xml");
+    const shared = ss ? [...xml(ss).getElementsByTagName("si")].map(si => [...si.getElementsByTagName("t")].map(x => x.textContent).join("")) : [];
+    const colIdx = ref => { let n = 0; for (const ch of ref.replace(/\d+/g, "")) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+    const sheets = Object.keys(files).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)));
+    const out = [];
+    for (const name of sheets) {
+      const grid = [];
+      for (const row of xml(await read(name)).getElementsByTagName("row")) {
+        const r = []; 
+        for (const c of row.getElementsByTagName("c")) {
+          const type = c.getAttribute("t"), v = c.getElementsByTagName("v")[0]?.textContent;
+          let val = null;
+          if (type === "s") val = shared[+v];
+          else if (type === "inlineStr") val = [...c.getElementsByTagName("t")].map(x => x.textContent).join("");
+          else if (type === "str" || type === "e") val = v ?? null;
+          else if (type === "b") val = v === "1";
+          else if (v != null && v !== "") val = Number(v);
+          r[colIdx(c.getAttribute("r"))] = val;
+        }
+        grid[(+row.getAttribute("r") || grid.length + 1) - 1] = r;
+      }
+      out.push(grid);
+    }
+    return out;
+  }
+  function readCsv(text) {
+    const first = text.split(/\r?\n/)[0] || "";
+    const delim = [";", "\t", ","].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+    const rows = []; let row = [], cur = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; continue; }
+      if (ch === '"') q = true;
+      else if (ch === delim) { row.push(cur); cur = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += ch;
+    }
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    return [rows];
+  }
+  // Veergude tuvastamine päise järgi (inglise ja eesti nimed).
+  const COLS = {
+    ticker: /^(ticker|symbol|sümbol|sumbol|aktsia sümbol)$/i, api: /^(api symbol|yahoo symbol|api sümbol)$/i, name: /^(company|name|nimi|ettevõte|ettevote)$/i,
+    exchange: /^(exchange|börs|bors)$/i, currency: /^(currency|valuuta)$/i, shares: /^(shares|quantity|qty|units|aktsiaid|kogus|tk)$/i,
+    avg: /^(avg\.? ?cost|average cost|avg\.? ?price|keskm\.? ostuhind|ostuhind|cost per share)$/i, price: /^(current price|price|last price|hind|praegune hind)$/i,
+    manual: /^(manual price|käsitsi hind)$/i, updated: /^(last updated|updated|uuendatud|kuupäev|date)$/i
+  };
+  const num = v => typeof v === "number" ? v : v == null || v === "" ? null : (() => { const n = parseFloat(String(v).replace(/\s/g, "").replace(",", ".")); return isFinite(n) ? n : null; })();
+  const excelDate = v => {
+    if (typeof v === "number" && v > 20000) { const ms = Math.round((v - 25569) * 864e5), d = new Date(ms); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes()).getTime(); }
+    const p = v ? Date.parse(v) : NaN; return isFinite(p) ? p : null;
+  };
+  const US_EXCH = /nasdaq|nyse|amex|arca|bats|cboe|otc|us\b/i, NON_US = /stockholm|helsinki|copenhagen|tallinn|riga|vilnius|baltic|oslo|iceland|first north/i;
+  function parseHoldingsGrid(sheets) {
+    for (const grid of sheets) {
+      for (let r = 0; r < Math.min(grid.length, 40); r++) {
+        const head = (grid[r] || []).map(x => String(x ?? "").trim());
+        const col = {}; Object.entries(COLS).forEach(([k, re]) => { const i = head.findIndex(h => re.test(h)); if (i >= 0) col[k] = i; });
+        if (col.ticker == null || col.shares == null) continue;
+        const rows = [];
+        for (let i = r + 1; i < grid.length; i++) {
+          const row = grid[i] || [], tk = String(row[col.ticker] ?? "").trim();
+          if (!tk || /^(total|kokku|summa)/i.test(String(row[0] ?? ""))) continue;
+          const shares = num(row[col.shares]);
+          if (!(shares > 0)) continue;
+          const price = num(row[col.price]) || num(row[col.manual]) || null;
+          const currency = String(row[col.currency] ?? "").trim().toUpperCase() || "EUR";
+          const exchange = String(row[col.exchange] ?? "").trim();
+          rows.push({ symbol: tk.toUpperCase(), api: String(row[col.api] ?? "").trim(), name: String(row[col.name] ?? "").trim(), exchange, currency,
+            shares, avg: num(row[col.avg]), price, updated: col.updated != null ? excelDate(row[col.updated]) : null,
+            live: currency === "USD" && US_EXCH.test(exchange || "US") && !NON_US.test(exchange) });
+        }
+        if (rows.length) return rows;
+      }
+    }
+    return [];
+  }
+
+  let importRows = [];
+  const impMsg = (m, bad) => { const el = document.getElementById("impMsg"); el.textContent = m || ""; el.classList.toggle("bad", !!bad); };
+  document.getElementById("impFile").addEventListener("change", async e => {
+    const file = e.target.files[0]; importRows = []; renderImportPreview(); impMsg("");
+    if (!file) return;
+    try {
+      const sheets = /\.csv$|\.txt$/i.test(file.name) || file.type === "text/csv" ? readCsv(await file.text()) : await readXlsx(await file.arrayBuffer());
+      importRows = parseHoldingsGrid(sheets);
+      if (!importRows.length) impMsg(t("Failist ei leitud aktsiaid. Kontrolli, et päises oleks vähemalt veerud „Ticker“ ja „Shares“ (või „Sümbol“ ja „Aktsiaid“)."), true);
+    } catch (err) { impMsg(err.message || String(err), true); }
+    renderImportPreview();
+  });
+  function renderImportPreview() {
+    const el = document.getElementById("impPreview"), btn = document.getElementById("impDo");
+    btn.hidden = !importRows.length; document.getElementById("impReplaceRow").hidden = !importRows.length;
+    if (!importRows.length) { el.innerHTML = ""; return; }
+    const exists = new Set((state.holdings || []).filter(h => !h.manual).map(h => h.symbol.toUpperCase()));
+    btn.textContent = tn(importRows.length, "Impordi {n} aktsia", "Impordi {n} aktsiat");
+    el.innerHTML = `<table class="imp-table"><thead><tr><th>${esc(t("Sümbol"))}</th><th>${esc(t("Nimi"))}</th><th class="r">${esc(t("Aktsiaid"))}</th><th class="r">${esc(t("Hind"))}</th><th>${esc(t("Hinnad"))}</th><th></th></tr></thead><tbody>${
+      importRows.map(r => `<tr><td class="num"><b>${esc(r.symbol)}</b></td><td data-no-tr>${esc(r.name)}</td><td class="r num">${Number(r.shares).toLocaleString(LOC, { maximumFractionDigits: 6 })}</td>
+        <td class="r num">${r.price ? esc(moneyP(r.price, r.currency, r.price < 10 ? 3 : 2)) : "–"}</td>
+        <td><span class="imp-tag ${r.live ? "live" : ""}">${esc(r.live ? t("Reaalajas") : t("Failist"))}</span></td>
+        <td class="sub-t">${exists.has(r.symbol) ? esc(t("uuendatakse")) : esc(t("uus"))}</td></tr>`).join("")}</tbody></table>`;
+  }
+  document.getElementById("impDo").addEventListener("click", async () => {
+    if (!importRows.length) return;
+    const replace = document.getElementById("impReplace").checked;
+    let added = 0, updated = 0;
+    const seen = new Set();
+    importRows.forEach(r => {
+      seen.add(r.symbol);
+      const h = state.holdings.find(x => !x.manual && (x.symbol.toUpperCase() === r.symbol || (r.api && x.apiSymbol === r.api)));
+      const patch = { symbol: r.symbol, apiSymbol: r.api, name: r.name || r.symbol, currency: r.currency, exchange: r.exchange, shares: r.shares,
+                      liveCapable: r.live, priceManual: true, imported: true };
+      if (r.price) Object.assign(patch, { filePrice: r.price, filePriceTime: r.updated || Date.now() });
+      if (h) {
+        Object.assign(h, patch);
+        if (r.avg != null) { h.avgPrice = r.avg; h.costAssumed = false; delete h.invested; }
+        updated++;
+      } else {
+        state.holdings.push({ id: uid(), added: dateStr(), avgPrice: r.avg ?? null, ...patch });
+        added++;
+      }
+    });
+    let removed = 0;
+    if (replace) { const before = state.holdings.length; state.holdings = state.holdings.filter(h => h.manual || seen.has(h.symbol.toUpperCase())); removed = before - state.holdings.length; }
+    const live = importRows.filter(r => r.live).length;
+    importRows = []; document.getElementById("impFile").value = ""; renderImportPreview();
+    sfx.coin(); save();
+    impMsg(t("Valmis: {a} uut, {u} uuendatud{r}.", { a: added, u: updated, r: removed ? ", " + t("{n} eemaldatud", { n: removed }) : "" }) + " " +
+      (live ? (isDemo() ? t("USA aktsiad saavad reaalajas hinnad, kui lisad API võtme; seni kasutatakse faili hinda.") : t("USA aktsiate hinnad uuenevad reaalajas.")) : ""));
+    renderMoney(); await refreshPrices(true); streamSync();
+  });
 
   // ---------- Portfelli ajalugu ja graafik ----------
   // Finnhubi tasuta võti ajaloolisi hindu ei anna, seega salvestab äpp ise portfelli väärtuse ja investeeritud summa
@@ -2447,14 +2650,18 @@
           ${h.manual
             ? `<label>${esc(t("Väärtus"))} ${esc(curSym())} <input type="number" class="num" name="value" min="0" step="any" value="${round2(h.value)}" required></label>`
             : `<label>${esc(t("Aktsiaid"))} <input type="number" class="num" name="shares" min="0.000001" step="any" value="${h.shares}" required></label>
-               <label>${esc(t("Keskm. ostuhind ({c})", { c: h.currency || "USD" }))} <input type="number" class="num" name="avg" min="0" step="any" value="${h.avgPrice ?? ""}" placeholder="valikuline"></label>`}
+               <label>${esc(t("Keskm. ostuhind ({c})", { c: h.currency || "USD" }))} <input type="number" class="num" name="avg" min="0" step="any" value="${h.avgPrice ?? ""}" placeholder="valikuline"></label>
+               ${filePriced(h) ? `<label>${esc(t("Hind ({c})", { c: h.currency || "EUR" }))} <input type="number" class="num" name="fprice" min="0" step="any" value="${h.filePrice ?? ""}" required></label>` : ""}`}
           <span class="edit-actions"><button class="btn sm" type="submit">Salvesta</button><button class="btn ghost sm" type="button" data-cancel>Tühista</button></span>
         </form></td></tr>`;
     }
     const sharesTxt = h.manual ? "–" : Number(h.shares).toLocaleString(LOC, { maximumFractionDigits: 6 });
-    const priceTxt = h.manual ? "–" : h.priceEur ? money(h.priceEur, S.currency) : (refreshing ? "…" : `<span class="muted-t">hind puudub</span>`);
-    const priceSub = !h.manual && h.currency && h.currency !== S.currency && h.price ? `<div class="sub-t">${money(h.price, h.currency)}</div>` : "";
-    const day = h.manual || typeof h.dayPct !== "number" ? "–" : `<span class="${tone(h.dayPct)}">${pctStr(h.dayPct)}</span>`;
+    const pDigits = v => v < 10 ? 3 : 2;   // väikestel hindadel (nt 0,823 €) rohkem komakohti
+    const priceTxt = h.manual ? "–" : h.priceEur ? moneyP(h.priceEur, S.currency, pDigits(h.priceEur)) : (refreshing ? "…" : `<span class="muted-t">hind puudub</span>`);
+    const priceSub = !h.manual && h.currency && h.currency !== S.currency && h.price ? `<div class="sub-t">${moneyP(h.price, h.currency, pDigits(h.price))}</div>` : "";
+    const day = filePriced(h)
+      ? `<span class="sub-t file-p" title="${esc(t("Hind failist"))}">${esc(t("failist"))}${h.filePriceTime ? "<br>" + esc(new Date(h.filePriceTime).toLocaleDateString(LOC, { day: "2-digit", month: "2-digit" })) : ""}</span>`
+      : h.manual || typeof h.dayPct !== "number" ? "–" : `<span class="${tone(h.dayPct)}">${pctStr(h.dayPct)}</span>`;
     const plTxt = pl == null ? `<span class="muted-t">–</span>` : `<span class="${tone(pl)}">${signed(pl, x => euro(round2(x)))}</span>${c > 0 ? `<div class="sub-t ${tone(pl)}">${pctStr(pl / c * 100)}</div>` : ""}`;
     return `<tr class="${move}" data-id="${h.id}">
       <td data-l="Sümbol"><button class="grip" type="button" data-grip aria-label="${esc(t("Lohista tähtsuse järjekorra muutmiseks"))}" title="${esc(t("Lohista tähtsuse järjekorra muutmiseks"))}">${ICON_GRIP}</button><span class="swatch" style="background:${color(colorIdx)}"></span><b class="num tk">${esc(h.symbol || h.name)}</b>
@@ -2587,6 +2794,7 @@
       h.value = v;
     } else {
       const s = parseFloat(f.shares.value); if (!(s > 0)) return;
+      if (f.fprice) { const fp = parseFloat(f.fprice.value); if (fp > 0 && fp !== h.filePrice) { h.filePrice = fp; h.filePriceTime = Date.now(); refreshPrices(true); } }
       const a = f.avg.value === "" ? null : parseFloat(f.avg.value);
       if (a != null && !(a >= 0)) return;
       if (h.invested != null && a == null) { h.invested = h.invested / h.shares * s; h.shares = s; }
@@ -3848,7 +4056,7 @@
   // Demorežiimis liigub simuleeritud hind iga 1,5 sekundi järel.
   setInterval(() => {
     if (!isDemo() || document.hidden) return;
-    (state.holdings || []).filter(h => !h.manual && h.fx && demoState[h.symbol]).forEach(h => {
+    (state.holdings || []).filter(h => !h.manual && !filePriced(h) && h.fx && demoState[h.symbol]).forEach(h => {
       const d = demoState[h.symbol]; d.c *= 1 + (Math.random() - 0.5) * 0.003;
       applyTick(h.symbol, d.c, Date.now());
     });
