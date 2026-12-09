@@ -378,7 +378,7 @@
   .drag-label { padding: 10px 14px; font-weight: 600; font-size: 14px; }
   tr.drag-src { opacity: .35; }
   .goal-card.drag-src { opacity: .35; }
-  .grp-right { display: inline-flex; align-items: center; gap: 14px; }
+  .grp-right { display: inline-flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
   .group .bulk { font-size: 11px; text-transform: none; letter-spacing: 0; color: var(--accent); text-decoration-color: rgba(74,222,128,.4); }
   .group.late .bulk { color: var(--warm); text-decoration-color: rgba(248,113,113,.4); }
   .x.later:hover { color: var(--accent); }
@@ -397,6 +397,12 @@
   .rt-badge { color: var(--accent); }
   .est { color: #7DD3FC; }
   .grp-est { color: #7DD3FC; letter-spacing: .04em; text-transform: none; }
+  .time-range { display: flex; align-items: center; gap: 8px; max-width: 360px; }
+  .time-range input { flex: 1 1 0; min-width: 0; }
+  .tr-dash { color: var(--muted); }
+  .field-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .field-note.bad { color: var(--warm); }
+  .tm { color: #FDE68A; }
   .est-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   .est-row input { max-width: 120px; }
   .est-row span { font-size: 13px; color: var(--muted); }
@@ -518,7 +524,7 @@
   .x svg { width: 14px; height: 14px; }
   .empty { padding: 28px 20px; color: var(--muted); font-size: 14px; text-align: center; }
 
-  .group { padding: 14px 20px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); display: flex; justify-content: space-between; border-top: 1px solid var(--line); }
+  .group { padding: 14px 20px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; border-top: 1px solid var(--line); }
   .group:first-child { border-top: none; }
   .group.late { color: var(--danger); }
   .item { display: flex; align-items: center; gap: 14px; padding: 12px 20px; }
@@ -552,7 +558,7 @@
 
   /* ---------- Mobiil ---------- */
   @media (max-width: 860px) {
-    .grid-2, .split { grid-template-columns: 1fr; }
+    .grid-2, .split { grid-template-columns: minmax(0, 1fr); }
     .add-form { grid-template-columns: 1fr; }
     .res { grid-template-columns: 70px 1fr; }
     /* Positsioonid kaartidena */
@@ -850,8 +856,13 @@
               <input type="date" id="shortDate">
             </div>
             <div class="field">
-              <label for="shortTime">Meeldetuletus kell <span class="opt">(valikuline)</span></label>
-              <input type="time" id="shortTime" style="max-width:160px">
+              <label for="shortTime">Mis kellast mis kellani? <span class="opt">(valikuline)</span></label>
+              <div class="time-range">
+                <input type="time" id="shortTime" aria-label="Algus">
+                <span class="tr-dash">–</span>
+                <input type="time" id="shortEnd" aria-label="Lõpp">
+              </div>
+              <div class="field-note" id="timeNote">Algusajal saad meeldetuletuse.</div>
             </div>
             <div class="field">
               <label for="shortEst">Kui kaua võtab? <span class="opt">(valikuline)</span></label>
@@ -1399,7 +1410,9 @@
 
     // Lühiaja eesmärgid
     "Lähipäevad": "Next few days", "Uus ülesanne": "New task", "Mida pead tegema?": "What do you need to do?",
-    "Nt helistada tööandjale": "E.g. call my employer", "Millal": "When", "Meeldetuletus kell": "Reminder at",
+    "Nt helistada tööandjale": "E.g. call my employer", "Millal": "When", "Meeldetuletus kell": "Reminder at", "Mis kellast mis kellani?": "From what time to what time?", "Algus": "Start", "Lõpp": "End",
+    "Algusajal saad meeldetuletuse.": "You'll get a reminder at the start time.", "Kestus: {d}. Algusajal saad meeldetuletuse.": "Duration: {d}. You'll get a reminder at the start time.",
+    "Vali ka algusaeg.": "Pick a start time too.", "Lõpuaeg peab olema pärast algust.": "End time must be after the start.", "Kellaaeg": "Time",
     "Lisa ülesanne": "Add task", "Ülesanded": "Tasks", "Eemalda tehtud": "Remove completed",
     "Ülesandeid pole. Lisa, mida pead homme tegema.": "No tasks. Add something you need to do tomorrow.",
     "Märgi tehtuks": "Mark as done", "Lohista järjekorra muutmiseks": "Drag to reorder",
@@ -3309,6 +3322,7 @@
   };
   const ICON_GRIP = '<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/></svg>';
   const ICON_LATER = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3" width="9" height="9.5"/><path d="M1.5 6h9M4 1.5v3M8 1.5v3"/><path d="M10.5 9.5h4M12.5 7.5l2 2-2 2"/></svg>';
+  const ICON_CLOCK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" width="11" height="11" style="vertical-align:-1px;margin-right:4px"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>';
   const ICON_BELL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" width="11" height="11" style="vertical-align:-1px;margin-right:4px"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3zM6.5 14a1.5 1.5 0 0 0 3 0"/></svg>';
   // Järjekord: iga ülesanne kannab välja "order"; vanadel andmetel seda pole, siis jääb lisamise järjekord.
   state.tasks.forEach((tk, i) => { if (tk.order == null) tk.order = i; });
@@ -3345,8 +3359,8 @@
             <div class="t"><div data-no-tr>${esc(x.text)}</div>${(() => {
               const bits = [];
               if (k === "late") bits.push(fmtDate(x.date));
-              if (x.time) bits.push(ICON_BELL + x.time);
-              if (x.est) bits.push(`<span class="est" title="${esc(t("Hinnanguline aeg"))}">⏱ ${esc(fmtDur(x.est))}</span>`);
+              if (x.time) bits.push(`<span class="tm" title="${esc(x.end ? t("Kellaaeg") : t("Meeldetuletus"))}">${x.end ? ICON_CLOCK : ICON_BELL}${x.time}${x.end ? "–" + x.end : ""}</span>`);
+              if (x.est && !x.end) bits.push(`<span class="est" title="${esc(t("Hinnanguline aeg"))}">⏱ ${esc(fmtDur(x.est))}</span>`);
               if (x.routine) { const r = state.routines.find(y => y.id === x.routine); if (r) bits.push(`<span class="rt-badge" title="${esc(t("Rutiin"))}">↻ ${esc(daysText(r.days))}</span>`); }
               if (x.moved) bits.push(`<span class="moved" title="${esc(t("Mitu korda edasi lükatud"))}">↷ ${x.moved}×</span>`);
               return bits.length ? `<div class="s num">${bits.join(" · ")}</div>` : "";
@@ -3388,8 +3402,7 @@
       for (let i = 0; i < 7; i++) {
         const date = dateStr(i);
         if (!r.days.includes(isoDow(date)) || r.made.includes(date)) continue;
-        const order = Math.max(-1, ...state.tasks.filter(x => x.date === date).map(x => x.order)) + 1;
-        state.tasks.push({ id: uid(), text: r.text, date, time: r.time || "", est: r.est || 0, done: false, order, routine: r.id });
+        state.tasks.push({ id: uid(), text: r.text, date, time: r.time || "", end: r.end || "", est: r.est || 0, done: false, order: slotOrder(date, r.time), routine: r.id });
         r.made.push(date); created++;
         break;
       }
@@ -3423,7 +3436,7 @@
     el.innerHTML = state.routines.map(r => `
       <div class="item routine ${r.active ? "" : "paused"}" data-rid="${r.id}">
         <span class="rt-icon" aria-hidden="true">↻</span>
-        <div class="t"><div data-no-tr>${esc(r.text)}</div><div class="s">${esc(daysText(r.days))}${r.time ? ` · ${ICON_BELL}${esc(r.time)}` : ""}${r.est ? ` · ⏱ ${esc(fmtDur(r.est))}` : ""}${r.active ? "" : " · " + esc(t("peatatud"))}</div>
+        <div class="t"><div data-no-tr>${esc(r.text)}</div><div class="s">${esc(daysText(r.days))}${r.time ? ` · ${r.end ? ICON_CLOCK : ICON_BELL}${esc(r.time)}${r.end ? "–" + esc(r.end) : ""}` : ""}${r.est && !r.end ? ` · ⏱ ${esc(fmtDur(r.est))}` : ""}${r.active ? "" : " · " + esc(t("peatatud"))}</div>
           <div class="day-toggles sm">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="day-t ${r.days.includes(n) ? "on" : ""}" data-rdow="${n}" aria-pressed="${r.days.includes(n)}" title="${esc(dowLong(n))}" data-no-tr>${esc(dowShort(n))}</button>`).join("")}</div></div>
         <label class="switch-mini" title="${esc(r.active ? t("Peata rutiin") : t("Jätka rutiini"))}"><input type="checkbox" class="switch" data-ract ${r.active ? "checked" : ""} aria-label="${esc(t("Rutiin aktiivne"))}"></label>
         <button class="x" type="button" data-rdel title="${esc(t("Kustuta rutiin"))}" aria-label="${esc(t("Kustuta rutiin"))}">${ICON_X}</button>
@@ -3469,26 +3482,59 @@
     syncEstChips();
   });
   estInput.addEventListener("input", syncEstChips);
+  // ---- Kellaaeg: algus–lõpp ----
+  const tStart = document.getElementById("shortTime"), tEnd = document.getElementById("shortEnd"), tNote = document.getElementById("timeNote");
+  const toMin = hm => { const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
+  const toHM = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  function readRange() {
+    const a = tStart.value, b = tEnd.value;
+    if (b && !a) return { err: t("Vali ka algusaeg.") };
+    if (a && b && toMin(b) <= toMin(a)) return { err: t("Lõpuaeg peab olema pärast algust.") };
+    return { time: a || "", end: b || "" };
+  }
+  function syncRange(fromEnd) {
+    const r = readRange();
+    if (!r.err && r.time && r.end) { estInput.value = toMin(r.end) - toMin(r.time); syncEstChips(); }
+    else if (!r.err && r.time && !r.end && !fromEnd && readEst() && toMin(r.time) + readEst() < 1440) tEnd.value = toHM(toMin(r.time) + readEst());
+    tNote.textContent = r.err || (r.time && r.end ? t("Kestus: {d}. Algusajal saad meeldetuletuse.", { d: fmtDur(toMin(r.end) - toMin(r.time)) }) : t("Algusajal saad meeldetuletuse."));
+    tNote.classList.toggle("bad", !!r.err);
+  }
+  tStart.addEventListener("change", () => syncRange(false));
+  tEnd.addEventListener("change", () => syncRange(true));
+  estInput.addEventListener("change", () => { if (tStart.value && readEst() && toMin(tStart.value) + readEst() < 1440) { tEnd.value = toHM(toMin(tStart.value) + readEst()); syncRange(true); } });
+  document.getElementById("estQuick").addEventListener("click", () => { if (tStart.value && readEst() && toMin(tStart.value) + readEst() < 1440) { tEnd.value = toHM(toMin(tStart.value) + readEst()); syncRange(true); } });
+  const clearRange = () => { tStart.value = ""; tEnd.value = ""; syncRange(); };
+  // Kellaajaga ülesanne paigutatakse päeva sees ajalisse järjekorda (enne esimest hilisemat kellaajaga ülesannet).
+  function slotOrder(date, time) {
+    const day = state.tasks.filter(x => x.date === date).sort((a, b) => a.order - b.order);
+    const max = Math.max(-1, ...day.map(x => x.order)) + 1;
+    if (!time) return max;
+    const later = day.find(x => x.time && x.time > time);
+    if (!later) return max;
+    day.forEach(x => { if (x.order >= later.order) x.order++; });
+    return later.order - 1;
+  }
   document.getElementById("shortForm").onsubmit = e => {
     e.preventDefault();
     const text = document.getElementById("shortText").value.trim();
     if (!text) return;
     if (repDays.length) {                       // rutiin
-      const r = { id: uid(), text, days: [...repDays].sort((a, b) => a - b), time: document.getElementById("shortTime").value || "", est: readEst(), active: true, made: [] };
+      const rg = readRange(); if (rg.err) { syncRange(); tStart.focus(); return; }
+      const r = { id: uid(), text, days: [...repDays].sort((a, b) => a - b), time: rg.time, end: rg.end, est: readEst(), active: true, made: [] };
       state.routines.push(r); save();
       ensureRoutines();
       const next = state.tasks.find(x => x.routine === r.id);
       toast(t("Rutiin lisatud: {d}.", { d: daysText(r.days) }) + (next ? " " + t("Järgmine kord: {p}.", { p: dayLabel(next.date) + " " + fmtDate(next.date) }) : ""));
-      document.getElementById("shortText").value = ""; document.getElementById("shortTime").value = ""; clearEst();
+      document.getElementById("shortText").value = ""; clearRange(); clearEst();
       repDays = []; renderRepeat(); renderShort(); return;
     }
     const date = when === "custom" ? document.getElementById("shortDate").value : dateStr(parseInt(when));
     if (!date) { document.getElementById("shortDate").focus(); return; }
-    const time = document.getElementById("shortTime").value || "";
-    const order = Math.max(-1, ...state.tasks.filter(x => x.date === date).map(x => x.order)) + 1;
-    state.tasks.push({ id: uid(), text, date, time, est: readEst(), done: false, order });
+    const rg = readRange(); if (rg.err) { syncRange(); tStart.focus(); return; }
+    const time = rg.time;
+    state.tasks.push({ id: uid(), text, date, time, end: rg.end, est: readEst(), done: false, order: slotOrder(date, time) });
     save();
-    document.getElementById("shortText").value = ""; document.getElementById("shortTime").value = ""; clearEst();
+    document.getElementById("shortText").value = ""; clearRange(); clearEst();
     renderShort();
     if (time && S.remind && window.Notification?.permission !== "granted") toast(t("Lülita seadetes meeldetuletused sisse, et saada teavitus."));
   };
@@ -3746,7 +3792,7 @@
     }
     // 2) Üksikud ülesanded, millele on pandud kellaaeg.
     state.tasks.filter(x => !x.done && x.time && !x.notified && x.date === today && hm >= x.time).forEach(x => {
-      notify(t("Meeldetuletus"), x.text, "task-" + x.id); x.notified = true; save();
+      notify(t("Meeldetuletus"), x.text + (x.end ? " (" + x.time + "–" + x.end + ")" : ""), "task-" + x.id); x.notified = true; save();
     });
   }
   setInterval(() => { autoRoll(); ensureRoutines(); checkReminders(); }, 30 * 1000);
