@@ -1247,7 +1247,7 @@
         <div class="panel">
           <div class="panel-head"><h2>Ülesanded ja meeldetuletused</h2></div>
           <div class="panel-body">
-            <label class="switch-row"><span><b>Tõsta hilinenud ülesanded tänasesse</b><span class="note">Tegemata jäänud ülesanded liiguvad uuel päeval automaatselt tänase alla.</span></span>
+            <label class="switch-row"><span><b>Tõsta tegemata ülesanded järgmisesse päeva</b><span class="note">Kui ülesanne jääb kella 00-ks tegemata, liigub see automaatselt järgmise päeva alla.</span></span>
               <input type="checkbox" class="switch" id="setAutoRoll"></label>
             <label class="switch-row"><span><b>Brauseri teavitused</b><span class="note">Näiteks „Täna on 2 ülesannet tegemata“ ja teavitus ülesande kellaajal.</span></span>
               <input type="checkbox" class="switch" id="setRemind"></label>
@@ -1421,8 +1421,8 @@
     "peatatud": "paused", "Peata rutiin": "Pause routine", "Jätka rutiini": "Resume routine", "Rutiin aktiivne": "Routine active",
     "Kustuta rutiin": "Delete routine", "Vali vähemalt üks päev.": "Pick at least one day.",
     "Kustutada rutiin „{x}“? Tulevased tegemata korrad eemaldatakse.": "Delete routine “{x}”? Upcoming unfinished occurrences are removed.",
-    "Rutiin lisatud: {d}.": "Routine added: {d}.", "Järgmine kord: {p}.": "Next time: {p}.", "Tõsta hilinenud ülesanded tänasesse": "Move overdue tasks to today",
-    "Tegemata jäänud ülesanded liiguvad uuel päeval automaatselt tänase alla.": "Unfinished tasks automatically move to today when a new day starts.", "Tähtsus": "Priority", "Järjesta väärtuse järgi": "Sort by value",
+    "Rutiin lisatud: {d}.": "Routine added: {d}.", "Järgmine kord: {p}.": "Next time: {p}.", "Tõsta tegemata ülesanded järgmisesse päeva": "Move unfinished tasks to the next day",
+    "Kui ülesanne jääb kella 00-ks tegemata, liigub see automaatselt järgmise päeva alla.": "If a task isn't done by midnight, it automatically moves to the next day.", "Tähtsus": "Priority", "Järjesta väärtuse järgi": "Sort by value",
     "Lülita seadetes meeldetuletused sisse, et saada teavitus.": "Turn on reminders in Settings to get a notification.",
 
     // Tuleviku eesmärgid
@@ -3564,10 +3564,20 @@
   }, true);
 
   // Automaatne: hilinenud tegemata ülesanded tõstetakse tänasesse (kui seadetes sisse lülitatud).
+  // Vaikimisi sisse lülitatud: kell 00 tegemata jäänud ülesanded liiguvad järgmisesse päeva (kontroll iga 30 s ja lehele naastes).
   function autoRoll() {
-    if (!S.autoRoll) return;
-    const today = dateStr(), late = state.tasks.filter(x => !x.done && x.date < today).map(x => x.id);
-    if (!late.length) return;
+    if (S.autoRoll === false) return;
+    const today = dateStr(), lateAll = state.tasks.filter(x => !x.done && x.date < today);
+    if (!lateAll.length) return;
+    // Rutiini kordus: kui samal rutiinil on juba ootel kordus (täna või hiljem), vana ei tõsteta – muidu tekiks topelt
+    const dup = new Set(lateAll.filter(x => x.routine && state.tasks.some(y => y !== x && y.routine === x.routine && !y.done && y.date >= today)).map(x => x.id));
+    if (dup.size) state.tasks = state.tasks.filter(x => !dup.has(x.id));
+    // Kui mitu sama rutiini hilinenud kordust, jäta alles ainult uusim
+    const seenR = new Set();
+    lateAll.filter(x => !dup.has(x.id)).sort((a, b) => b.date.localeCompare(a.date)).forEach(x => { if (x.routine) { if (seenR.has(x.routine)) dup.add(x.id); else seenR.add(x.routine); } });
+    if (dup.size) state.tasks = state.tasks.filter(x => !dup.has(x.id));
+    const late = lateAll.filter(x => !dup.has(x.id)).map(x => x.id);
+    if (!late.length) { save(); renderShort(); return; }
     moveTasks(late, today, true);
     toast(tn(late.length, "{n} hilinenud ülesanne tõsteti tänasesse.", "{n} hilinenud ülesannet tõsteti tänasesse."));
   }
@@ -3739,7 +3749,7 @@
       notify(t("Meeldetuletus"), x.text, "task-" + x.id); x.notified = true; save();
     });
   }
-  setInterval(() => { ensureRoutines(); autoRoll(); checkReminders(); }, 30 * 1000);
+  setInterval(() => { autoRoll(); ensureRoutines(); checkReminders(); }, 30 * 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { autoRoll(); checkReminders(); } });
 
   // ---------- Kontod (Supabase) ----------
@@ -3895,7 +3905,7 @@
     document.getElementById("setVibrate").checked = !!S.vibrate;
     document.getElementById("vibNote").hidden = !!navigator.vibrate;
     document.getElementById("setRemind").checked = !!S.remind;
-    document.getElementById("setAutoRoll").checked = !!S.autoRoll;
+    document.getElementById("setAutoRoll").checked = S.autoRoll !== false;
     document.getElementById("remindTime").value = S.remindTime || "09:00";
     document.getElementById("remindTimeRow").hidden = !S.remind;
     const st = document.getElementById("notifStatus");
@@ -4093,8 +4103,8 @@
   }
   window.__schedulePush = schedulePush;
   renderAll();
-  ensureRoutines();
   autoRoll();
+  ensureRoutines();
   checkReminders();
   startupSync();
   // Reaalajas hinnad: uuenda kohe avamisel ja seejärel iga minuti tagant, kui leht on lahti.
