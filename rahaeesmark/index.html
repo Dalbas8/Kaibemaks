@@ -230,6 +230,10 @@
   input.switch:checked::after { transform: translateX(18px); background: var(--accent-ink); }
   input.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: none; }
   .seg-select.tabs2 { grid-template-columns: 1fr 1fr; }
+  #pfGoalLine { flex-wrap: wrap; }
+  #pfGoalLine .goal-link-txt { flex: 1 1 260px; min-width: 0; }
+  .inv-goal-seg { flex: 0 0 auto; align-self: center; }
+  .inv-goal-seg button { padding: 8px 14px; font-size: 13px; white-space: nowrap; }
   .field[hidden] { display: none; }
   .toast { position: fixed; right: 20px; bottom: 20px; z-index: 50; max-width: 380px; background: var(--panel-head); color: var(--ink); border: 1px solid var(--accent); border-left-width: 4px; padding: 12px 16px; font-size: 14px; white-space: pre-line; box-shadow: 0 8px 30px rgba(0,0,0,.45); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; }
   .toast.show { opacity: 1; transform: none; }
@@ -378,7 +382,7 @@
   .drag-label { padding: 10px 14px; font-weight: 600; font-size: 14px; }
   tr.drag-src { opacity: .35; }
   .goal-card.drag-src { opacity: .35; }
-  .grp-right { display: inline-flex; align-items: center; gap: 14px; }
+  .grp-right { display: inline-flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
   .group .bulk { font-size: 11px; text-transform: none; letter-spacing: 0; color: var(--accent); text-decoration-color: rgba(74,222,128,.4); }
   .group.late .bulk { color: var(--warm); text-decoration-color: rgba(248,113,113,.4); }
   .x.later:hover { color: var(--accent); }
@@ -397,6 +401,12 @@
   .rt-badge { color: var(--accent); }
   .est { color: #7DD3FC; }
   .grp-est { color: #7DD3FC; letter-spacing: .04em; text-transform: none; }
+  .time-range { display: flex; align-items: center; gap: 8px; max-width: 360px; }
+  .time-range input { flex: 1 1 0; min-width: 0; }
+  .tr-dash { color: var(--muted); }
+  .field-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .field-note.bad { color: var(--warm); }
+  .tm { color: #FDE68A; }
   .est-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   .est-row input { max-width: 120px; }
   .est-row span { font-size: 13px; color: var(--muted); }
@@ -479,6 +489,21 @@
     border: 1px solid var(--line-strong); border-radius: 0;
     padding: 11px 12px; width: 100%; outline: none;
   }
+  textarea { font: inherit; color: var(--ink); background: var(--input); border: 1px solid var(--line-strong); border-radius: 0; padding: 11px 12px; width: 100%; outline: none; resize: vertical; min-height: 96px; box-sizing: border-box; }
+  textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .jr-big { font-size: 56px; }
+  .jr-big small { font-size: 16px; color: var(--muted); margin-left: 8px; font-weight: 500; letter-spacing: 0; }
+  .jr-filter { width: auto; max-width: 55%; padding: 6px 10px; font-size: 13px; }
+  .jr-entry { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 10px; align-items: start; padding: 14px 20px; border-top: 1px solid var(--line); }
+  .jr-entry:first-of-type { border-top: none; }
+  .jr-entry .txt { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+  .jr-entry .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 12px; color: var(--muted); }
+  .jr-tag { color: var(--accent); }
+  .jr-tag.long { color: #C4B5FD; }
+  .jr-feel { color: #FDE68A; }
+  .jr-day { padding: 14px 20px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); }
+  .jr-day:first-child { border-top: none; }
+  .jr-entry.editing { background: var(--accent-soft); }
   input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; min-width: 0; }
@@ -518,7 +543,7 @@
   .x svg { width: 14px; height: 14px; }
   .empty { padding: 28px 20px; color: var(--muted); font-size: 14px; text-align: center; }
 
-  .group { padding: 14px 20px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); display: flex; justify-content: space-between; border-top: 1px solid var(--line); }
+  .group { padding: 14px 20px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; border-top: 1px solid var(--line); }
   .group:first-child { border-top: none; }
   .group.late { color: var(--danger); }
   .item { display: flex; align-items: center; gap: 14px; padding: 12px 20px; }
@@ -552,7 +577,7 @@
 
   /* ---------- Mobiil ---------- */
   @media (max-width: 860px) {
-    .grid-2, .split { grid-template-columns: 1fr; }
+    .grid-2, .split { grid-template-columns: minmax(0, 1fr); }
     .add-form { grid-template-columns: 1fr; }
     .res { grid-template-columns: 70px 1fr; }
     /* Positsioonid kaartidena */
@@ -652,6 +677,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>
         <span>Trennid</span>
         <span class="count num" id="workoutCount"></span>
+      </button>
+      <button data-page="journal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M5 19a2 2 0 0 1 2-2h12M9 7h6M9 11h4"/></svg>
+        <span>Päevik</span>
+        <span class="count num" id="journalCount"></span>
       </button>
       <button data-page="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4L5.3 5.3"/></svg>
@@ -850,8 +880,13 @@
               <input type="date" id="shortDate">
             </div>
             <div class="field">
-              <label for="shortTime">Meeldetuletus kell <span class="opt">(valikuline)</span></label>
-              <input type="time" id="shortTime" style="max-width:160px">
+              <label for="shortTime">Mis kellast mis kellani? <span class="opt">(valikuline)</span></label>
+              <div class="time-range">
+                <input type="time" id="shortTime" aria-label="Algus">
+                <span class="tr-dash">–</span>
+                <input type="time" id="shortEnd" aria-label="Lõpp">
+              </div>
+              <div class="field-note" id="timeNote">Algusajal saad meeldetuletuse.</div>
             </div>
             <div class="field">
               <label for="shortEst">Kui kaua võtab? <span class="opt">(valikuline)</span></label>
@@ -963,7 +998,11 @@
         </div>
         <div class="forecast" id="pfGoalLine">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v18M3 12h18" opacity=".0"/><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
-          <div><div class="main" id="pfGoalMain"></div><div class="sub" id="pfGoalSub"></div></div>
+          <div class="goal-link-txt"><div class="main" id="pfGoalMain"></div><div class="sub" id="pfGoalSub"></div></div>
+          <div class="seg-select tabs2 inv-goal-seg" id="invGoalSeg" role="group" aria-label="Investeeringud ja rahaline eesmärk">
+            <button type="button" data-ig="1" title="Portfelli väärtus läheb rahalise eesmärgi arvestusse">Eesmärgi sees</button>
+            <button type="button" data-ig="0" title="Portfell on eesmärgist eraldi">Eraldi</button>
+          </div>
         </div>
       </div>
 
@@ -1079,6 +1118,77 @@
           <label class="file-pick"><input type="file" id="impFile"><span>Vali fail…</span></label>
           <div id="impPreview" class="imp-preview"></div>
           <div class="inv-msg" id="impMsg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PÄEVIK ================= -->
+    <section class="page" id="page-journal">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Edasiminek</div>
+          <h1>Päevik</h1>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <div class="hero-name">Mida tegid, et eesmärgile lähemale jõuda?</div>
+              <div class="hero-amount num jr-big" id="jrWeek">0</div>
+              <div class="sub-t" id="jrWeekSub"></div>
+            </div>
+            <div class="pct-box">
+              <div class="v num" id="jrStreak">0</div>
+              <div class="l" id="jrStreakLbl">päeva järjest</div>
+            </div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="l">Täna</div><div class="v num" id="jrToday">–</div></div>
+          <div class="stat"><div class="l">See kuu</div><div class="v num" id="jrMonth">0</div></div>
+          <div class="stat"><div class="l">Kokku</div><div class="v num" id="jrTotal">0</div></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2 id="jrFormTitle">Uus sissekanne</h2></div>
+          <form class="panel-body" id="jrForm">
+            <div class="field">
+              <label for="jrText">Mida tegid?</label>
+              <textarea id="jrText" rows="4" maxlength="2000" placeholder="Nt panin 200 € kõrvale, lugesin investeerimisraamatut 30 min, käisin trennis" required></textarea>
+            </div>
+            <div class="field">
+              <label for="jrGoal">Mis eesmärgi heaks? <span class="opt">(valikuline)</span></label>
+              <select id="jrGoal"></select>
+            </div>
+            <div class="field">
+              <label for="jrDate">Kuupäev</label>
+              <input type="date" id="jrDate" style="max-width:200px">
+            </div>
+            <div class="field">
+              <label>Kuidas läks? <span class="opt">(valikuline)</span></label>
+              <div class="chips" id="jrFeel">
+                <button type="button" class="chip" data-feel="1">Raske</button>
+                <button type="button" class="chip" data-feel="2">Okei</button>
+                <button type="button" class="chip" data-feel="3">Hästi</button>
+                <button type="button" class="chip" data-feel="4">Super</button>
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn block" type="submit" id="jrSubmit">Lisa päevikusse</button>
+              <button class="btn ghost" type="button" id="jrCancel" hidden style="flex:0 0 auto">Tühista</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Sissekanded</h2>
+            <select id="jrFilter" class="jr-filter" aria-label="Näita eesmärgi järgi"></select>
+          </div>
+          <div id="jrList"></div>
         </div>
       </div>
     </section>
@@ -1283,7 +1393,7 @@
   const COLOR_VARS = ["--c1", "--c2", "--c3", "--c4", "--c5", "--c6"];
   const color = i => `var(${COLOR_VARS[i % COLOR_VARS.length]})`;
 
-  const defaults = { goal: 1000, goalName: "", carry: 0, incomes: [], expenses: [], holdings: [], pfHistory: [], pastGoals: [], longGoals: [], tasks: [], workouts: [] };
+  const defaults = { goal: 1000, goalName: "", carry: 0, incomes: [], expenses: [], holdings: [], pfHistory: [], pastGoals: [], longGoals: [], tasks: [], workouts: [], journal: [] };
   let state;
   try { state = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY)) || {}); }
   catch (e) { state = { ...defaults }; }
@@ -1399,7 +1509,9 @@
 
     // Lühiaja eesmärgid
     "Lähipäevad": "Next few days", "Uus ülesanne": "New task", "Mida pead tegema?": "What do you need to do?",
-    "Nt helistada tööandjale": "E.g. call my employer", "Millal": "When", "Meeldetuletus kell": "Reminder at",
+    "Nt helistada tööandjale": "E.g. call my employer", "Millal": "When", "Meeldetuletus kell": "Reminder at", "Mis kellast mis kellani?": "From what time to what time?", "Algus": "Start", "Lõpp": "End",
+    "Algusajal saad meeldetuletuse.": "You'll get a reminder at the start time.", "Kestus: {d}. Algusajal saad meeldetuletuse.": "Duration: {d}. You'll get a reminder at the start time.",
+    "Vali ka algusaeg.": "Pick a start time too.", "Lõpuaeg peab olema pärast algust.": "End time must be after the start.", "Kellaaeg": "Time",
     "Lisa ülesanne": "Add task", "Ülesanded": "Tasks", "Eemalda tehtud": "Remove completed",
     "Ülesandeid pole. Lisa, mida pead homme tegema.": "No tasks. Add something you need to do tomorrow.",
     "Märgi tehtuks": "Mark as done", "Lohista järjekorra muutmiseks": "Drag to reorder",
@@ -1441,6 +1553,22 @@
     "Lisa API võti, et kasutada päris hindu.": "Add an API key to use real prices.",
     "Eesmärgi arvestusse läheb {x} – see on {p} eesmärgist „{g}“.": "{x} counts toward your goal – that's {p} of “{g}”.",
     "Eesmärgi arvestusse läheb {x}.": "{x} counts toward your goal.",
+    "Eesmärgi sees": "In goal",
+    "Päevik": "Journal", "Edasiminek": "Progress", "Mida tegid, et eesmärgile lähemale jõuda?": "What did you do to get closer to your goal?",
+    "päeva järjest": "days in a row", "päev järjest": "day in a row",
+    "Uus sissekanne": "New entry", "Muuda sissekannet": "Edit entry", "Mida tegid?": "What did you do?",
+    "Nt panin 200 € kõrvale, lugesin investeerimisraamatut 30 min, käisin trennis": "E.g. saved €200, read an investing book for 30 min, went to the gym",
+    "Mis eesmärgi heaks?": "For which goal?", "Kuidas läks?": "How did it go?", "Raske": "Hard", "Okei": "Okay", "Hästi": "Good", "Super": "Great",
+    "Lisa päevikusse": "Add to journal", "Salvesta muudatus": "Save changes", "Sissekanded": "Entries", "Näita eesmärgi järgi": "Filter by goal",
+    "Üldine": "General", "Tuleviku eesmärk": "Future goal", "päeva sel nädalal": "days this week",
+    "{n} sissekanne sel nädalal": "{n} entry this week", "{n} sissekannet sel nädalal": "{n} entries this week", "veel tegemata": "not yet",
+    "Päevik on veel tühi. Kirjuta, mida täna tegid, et eesmärgile lähemale jõuda.": "Your journal is empty. Write what you did today to get closer to your goal.",
+    "Sissekanne muudetud.": "Entry updated.", "Lisatud päevikusse.": "Added to your journal.", "Lisatud! {n} päeva järjest – hoia tempot!": "Added! {n} days in a row – keep it up!",
+    "Kustutan selle sissekande?": "Delete this entry?", "Eraldi": "Separate", "Investeeringud ja rahaline eesmärk": "Investments and money goal",
+    "Portfelli väärtus läheb rahalise eesmärgi arvestusse": "Portfolio value counts toward the money goal", "Portfell on eesmärgist eraldi": "Portfolio is kept separate from the goal",
+    "Investeeringud on eesmärgist eraldi – portfell ({x}) ei lähe rahalise eesmärgi arvestusse.": "Investments are separate – the portfolio ({x}) doesn't count toward your money goal.",
+    "Vajuta „Eesmärgi sees“, et lisada portfell eesmärgi hulka.": "Tap “In goal” to count the portfolio toward your goal.",
+    "Investeeringud lähevad nüüd eesmärgi sisse.": "Investments now count toward your goal.", "Investeeringud on nüüd eesmärgist eraldi.": "Investments are now kept separate from your goal.",
     "Portfelli areng": "Portfolio performance", "Kõik": "All", "1P": "1D", "5P": "5D", "1K": "1M", "6K": "6M", "1A": "1Y",
     "viimane päev": "last day", "viimased 5 päeva": "last 5 days", "viimane kuu": "last month", "viimased 6 kuud": "last 6 months",
     "viimane aasta": "last year", "kogu aeg": "all time", "Väärtus": "Value", "Investeeritud": "Invested", "Kasum/kahjum": "Profit/loss",
@@ -1699,7 +1827,7 @@
     const parts = [];
     if (state.carry > 0) parts.push({ amount: state.carry, color: "var(--carry)", title: "Eelmisest eesmärgist" });
     state.incomes.forEach((inc, i) => parts.push({ amount: inc.amount, color: color(i), title: inc.note || "Sissetulek" }));
-    (state.holdings || []).forEach((h, i) => { const v = goalValue(h); if (v > 0) parts.push({ amount: v, color: color(state.incomes.length + i), title: t("Investeering") + ": " + (h.symbol || h.name) }); });
+    if (invInGoal()) (state.holdings || []).forEach((h, i) => { const v = goalValue(h); if (v > 0) parts.push({ amount: v, color: color(state.incomes.length + i), title: t("Investeering") + ": " + (h.symbol || h.name) }); });
     let used = 0;
     parts.forEach(p => {
       if (used >= goal) return;
@@ -1932,7 +2060,8 @@
   // Hind failist (Excel/CSV import): USA aktsiatel kasutatakse API võtmega reaalajas hinda, muidu faili hinda.
   const filePriced = h => !h.manual && h.priceManual && !(h.liveCapable && !isDemo());
   const goalValue = h => h.manual ? (h.value || 0) : filePriced(h) ? holdingValue(h) : (h.demo || isDemo() ? 0 : holdingValue(h));
-  const invTotal = () => (state.holdings || []).reduce((s, h) => s + goalValue(h), 0);
+  const invInGoal = () => state.invInGoal !== false;      // vaikimisi investeeringud lähevad eesmärgi sisse
+  const invTotal = () => invInGoal() ? (state.holdings || []).reduce((s, h) => s + goalValue(h), 0) : 0;
   function costEur(h) {
     if (h.manual) return h.invested ?? h.value;
     if (!h.priceEur) return null;                       // ilma hinnata pole kasumit võimalik arvutada
@@ -2348,6 +2477,12 @@
   }
 
   const impMsg = (m, bad) => ["impMsg", "impMsgTop"].forEach(id => { const el = document.getElementById(id); el.textContent = m || ""; el.classList.toggle("bad", !!bad); });
+  document.getElementById("invGoalSeg").addEventListener("click", e => {
+    const b = e.target.closest("[data-ig]"); if (!b) return;
+    const v = b.dataset.ig === "1"; if (v === invInGoal()) return;
+    state.invInGoal = v; save(); renderMoney();
+    toast(v ? t("Investeeringud lähevad nüüd eesmärgi sisse.") : t("Investeeringud on nüüd eesmärgist eraldi."));
+  });
   async function handleImportFile(file) {
     if (!file) return;
     impMsg(t("Loen faili…"));
@@ -2652,7 +2787,11 @@
 
     // Seos rahalise eesmärgiga
     const counted = invTotal();
-    document.getElementById("pfGoalMain").innerHTML = !list.length
+    document.querySelectorAll("#invGoalSeg [data-ig]").forEach(b => { const on = (b.dataset.ig === "1") === invInGoal(); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    document.getElementById("pfGoalMain").innerHTML = !invInGoal()
+      ? (() => { const txt = esc(t("Investeeringud on eesmärgist eraldi – portfell ({x}) ei lähe rahalise eesmärgi arvestusse.", { x: "\u0001" }));
+                 return txt.replace("\u0001", `<b>${euro(round2(total))}</b>`); })()
+      : !list.length
       ? "Lisa esimene aktsia allpool. Portfelli väärtus läheb sinu rahalise eesmärgi arvestusse."
       : demo && counted === 0
         ? "Demohinnad ei lähe rahalise eesmärgi arvestusse."
@@ -2661,7 +2800,7 @@
             const txt = esc(state.goal > 0 ? t("Eesmärgi arvestusse läheb {x} – see on {p} eesmärgist „{g}“.", parts) : t("Eesmärgi arvestusse läheb {x}.", parts));
             return txt.replace("\u0001", `<b>${euro(round2(counted))}</b>`).replace("\u0002", `<b>${Math.round(counted / state.goal * 100)}%</b>`);
           })();
-    document.getElementById("pfGoalSub").textContent = list.length && demo ? "Lisa API võti, et kasutada päris hindu." : "";
+    document.getElementById("pfGoalSub").textContent = !invInGoal() ? t("Vajuta „Eesmärgi sees“, et lisada portfell eesmärgi hulka.") : list.length && demo ? "Lisa API võti, et kasutada päris hindu." : "";
 
     // Režiim, staatus
     document.getElementById("demoBanner").hidden = !demo;
@@ -3309,6 +3448,7 @@
   };
   const ICON_GRIP = '<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/></svg>';
   const ICON_LATER = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3" width="9" height="9.5"/><path d="M1.5 6h9M4 1.5v3M8 1.5v3"/><path d="M10.5 9.5h4M12.5 7.5l2 2-2 2"/></svg>';
+  const ICON_CLOCK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" width="11" height="11" style="vertical-align:-1px;margin-right:4px"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>';
   const ICON_BELL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" width="11" height="11" style="vertical-align:-1px;margin-right:4px"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3zM6.5 14a1.5 1.5 0 0 0 3 0"/></svg>';
   // Järjekord: iga ülesanne kannab välja "order"; vanadel andmetel seda pole, siis jääb lisamise järjekord.
   state.tasks.forEach((tk, i) => { if (tk.order == null) tk.order = i; });
@@ -3345,8 +3485,8 @@
             <div class="t"><div data-no-tr>${esc(x.text)}</div>${(() => {
               const bits = [];
               if (k === "late") bits.push(fmtDate(x.date));
-              if (x.time) bits.push(ICON_BELL + x.time);
-              if (x.est) bits.push(`<span class="est" title="${esc(t("Hinnanguline aeg"))}">⏱ ${esc(fmtDur(x.est))}</span>`);
+              if (x.time) bits.push(`<span class="tm" title="${esc(x.end ? t("Kellaaeg") : t("Meeldetuletus"))}">${x.end ? ICON_CLOCK : ICON_BELL}${x.time}${x.end ? "–" + x.end : ""}</span>`);
+              if (x.est && !x.end) bits.push(`<span class="est" title="${esc(t("Hinnanguline aeg"))}">⏱ ${esc(fmtDur(x.est))}</span>`);
               if (x.routine) { const r = state.routines.find(y => y.id === x.routine); if (r) bits.push(`<span class="rt-badge" title="${esc(t("Rutiin"))}">↻ ${esc(daysText(r.days))}</span>`); }
               if (x.moved) bits.push(`<span class="moved" title="${esc(t("Mitu korda edasi lükatud"))}">↷ ${x.moved}×</span>`);
               return bits.length ? `<div class="s num">${bits.join(" · ")}</div>` : "";
@@ -3388,8 +3528,7 @@
       for (let i = 0; i < 7; i++) {
         const date = dateStr(i);
         if (!r.days.includes(isoDow(date)) || r.made.includes(date)) continue;
-        const order = Math.max(-1, ...state.tasks.filter(x => x.date === date).map(x => x.order)) + 1;
-        state.tasks.push({ id: uid(), text: r.text, date, time: r.time || "", est: r.est || 0, done: false, order, routine: r.id });
+        state.tasks.push({ id: uid(), text: r.text, date, time: r.time || "", end: r.end || "", est: r.est || 0, done: false, order: slotOrder(date, r.time), routine: r.id });
         r.made.push(date); created++;
         break;
       }
@@ -3423,7 +3562,7 @@
     el.innerHTML = state.routines.map(r => `
       <div class="item routine ${r.active ? "" : "paused"}" data-rid="${r.id}">
         <span class="rt-icon" aria-hidden="true">↻</span>
-        <div class="t"><div data-no-tr>${esc(r.text)}</div><div class="s">${esc(daysText(r.days))}${r.time ? ` · ${ICON_BELL}${esc(r.time)}` : ""}${r.est ? ` · ⏱ ${esc(fmtDur(r.est))}` : ""}${r.active ? "" : " · " + esc(t("peatatud"))}</div>
+        <div class="t"><div data-no-tr>${esc(r.text)}</div><div class="s">${esc(daysText(r.days))}${r.time ? ` · ${r.end ? ICON_CLOCK : ICON_BELL}${esc(r.time)}${r.end ? "–" + esc(r.end) : ""}` : ""}${r.est && !r.end ? ` · ⏱ ${esc(fmtDur(r.est))}` : ""}${r.active ? "" : " · " + esc(t("peatatud"))}</div>
           <div class="day-toggles sm">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="day-t ${r.days.includes(n) ? "on" : ""}" data-rdow="${n}" aria-pressed="${r.days.includes(n)}" title="${esc(dowLong(n))}" data-no-tr>${esc(dowShort(n))}</button>`).join("")}</div></div>
         <label class="switch-mini" title="${esc(r.active ? t("Peata rutiin") : t("Jätka rutiini"))}"><input type="checkbox" class="switch" data-ract ${r.active ? "checked" : ""} aria-label="${esc(t("Rutiin aktiivne"))}"></label>
         <button class="x" type="button" data-rdel title="${esc(t("Kustuta rutiin"))}" aria-label="${esc(t("Kustuta rutiin"))}">${ICON_X}</button>
@@ -3469,26 +3608,59 @@
     syncEstChips();
   });
   estInput.addEventListener("input", syncEstChips);
+  // ---- Kellaaeg: algus–lõpp ----
+  const tStart = document.getElementById("shortTime"), tEnd = document.getElementById("shortEnd"), tNote = document.getElementById("timeNote");
+  const toMin = hm => { const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
+  const toHM = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  function readRange() {
+    const a = tStart.value, b = tEnd.value;
+    if (b && !a) return { err: t("Vali ka algusaeg.") };
+    if (a && b && toMin(b) <= toMin(a)) return { err: t("Lõpuaeg peab olema pärast algust.") };
+    return { time: a || "", end: b || "" };
+  }
+  function syncRange(fromEnd) {
+    const r = readRange();
+    if (!r.err && r.time && r.end) { estInput.value = toMin(r.end) - toMin(r.time); syncEstChips(); }
+    else if (!r.err && r.time && !r.end && !fromEnd && readEst() && toMin(r.time) + readEst() < 1440) tEnd.value = toHM(toMin(r.time) + readEst());
+    tNote.textContent = r.err || (r.time && r.end ? t("Kestus: {d}. Algusajal saad meeldetuletuse.", { d: fmtDur(toMin(r.end) - toMin(r.time)) }) : t("Algusajal saad meeldetuletuse."));
+    tNote.classList.toggle("bad", !!r.err);
+  }
+  tStart.addEventListener("change", () => syncRange(false));
+  tEnd.addEventListener("change", () => syncRange(true));
+  estInput.addEventListener("change", () => { if (tStart.value && readEst() && toMin(tStart.value) + readEst() < 1440) { tEnd.value = toHM(toMin(tStart.value) + readEst()); syncRange(true); } });
+  document.getElementById("estQuick").addEventListener("click", () => { if (tStart.value && readEst() && toMin(tStart.value) + readEst() < 1440) { tEnd.value = toHM(toMin(tStart.value) + readEst()); syncRange(true); } });
+  const clearRange = () => { tStart.value = ""; tEnd.value = ""; syncRange(); };
+  // Kellaajaga ülesanne paigutatakse päeva sees ajalisse järjekorda (enne esimest hilisemat kellaajaga ülesannet).
+  function slotOrder(date, time) {
+    const day = state.tasks.filter(x => x.date === date).sort((a, b) => a.order - b.order);
+    const max = Math.max(-1, ...day.map(x => x.order)) + 1;
+    if (!time) return max;
+    const later = day.find(x => x.time && x.time > time);
+    if (!later) return max;
+    day.forEach(x => { if (x.order >= later.order) x.order++; });
+    return later.order - 1;
+  }
   document.getElementById("shortForm").onsubmit = e => {
     e.preventDefault();
     const text = document.getElementById("shortText").value.trim();
     if (!text) return;
     if (repDays.length) {                       // rutiin
-      const r = { id: uid(), text, days: [...repDays].sort((a, b) => a - b), time: document.getElementById("shortTime").value || "", est: readEst(), active: true, made: [] };
+      const rg = readRange(); if (rg.err) { syncRange(); tStart.focus(); return; }
+      const r = { id: uid(), text, days: [...repDays].sort((a, b) => a - b), time: rg.time, end: rg.end, est: readEst(), active: true, made: [] };
       state.routines.push(r); save();
       ensureRoutines();
       const next = state.tasks.find(x => x.routine === r.id);
       toast(t("Rutiin lisatud: {d}.", { d: daysText(r.days) }) + (next ? " " + t("Järgmine kord: {p}.", { p: dayLabel(next.date) + " " + fmtDate(next.date) }) : ""));
-      document.getElementById("shortText").value = ""; document.getElementById("shortTime").value = ""; clearEst();
+      document.getElementById("shortText").value = ""; clearRange(); clearEst();
       repDays = []; renderRepeat(); renderShort(); return;
     }
     const date = when === "custom" ? document.getElementById("shortDate").value : dateStr(parseInt(when));
     if (!date) { document.getElementById("shortDate").focus(); return; }
-    const time = document.getElementById("shortTime").value || "";
-    const order = Math.max(-1, ...state.tasks.filter(x => x.date === date).map(x => x.order)) + 1;
-    state.tasks.push({ id: uid(), text, date, time, est: readEst(), done: false, order });
+    const rg = readRange(); if (rg.err) { syncRange(); tStart.focus(); return; }
+    const time = rg.time;
+    state.tasks.push({ id: uid(), text, date, time, end: rg.end, est: readEst(), done: false, order: slotOrder(date, time) });
     save();
-    document.getElementById("shortText").value = ""; document.getElementById("shortTime").value = ""; clearEst();
+    document.getElementById("shortText").value = ""; clearRange(); clearEst();
     renderShort();
     if (time && S.remind && window.Notification?.permission !== "granted") toast(t("Lülita seadetes meeldetuletused sisse, et saada teavitus."));
   };
@@ -3746,11 +3918,114 @@
     }
     // 2) Üksikud ülesanded, millele on pandud kellaaeg.
     state.tasks.filter(x => !x.done && x.time && !x.notified && x.date === today && hm >= x.time).forEach(x => {
-      notify(t("Meeldetuletus"), x.text, "task-" + x.id); x.notified = true; save();
+      notify(t("Meeldetuletus"), x.text + (x.end ? " (" + x.time + "–" + x.end + ")" : ""), "task-" + x.id); x.notified = true; save();
     });
   }
   setInterval(() => { autoRoll(); ensureRoutines(); checkReminders(); }, 30 * 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { autoRoll(); checkReminders(); } });
+
+  // ---------- Päevik ----------
+  // Igapäevased sissekanded: mida tegid, et eesmärgile lähemale jõuda. Võib siduda rahalise või tuleviku eesmärgiga.
+  const FEEL = { 1: "Raske", 2: "Okei", 3: "Hästi", 4: "Super" };
+  let jrEditId = null, jrFeel = 0, jrFilterVal = "*";
+  const jrDayLabel = d => d === dateStr() ? t("Täna") : d === dateStr(-1) ? t("Eile")
+    : S.lang === "et" ? WEEKDAYS[parseDate(d).getDay()] : parseDate(d).toLocaleDateString(LOC, { weekday: "long" });
+  const jrList = () => (state.journal = Array.isArray(state.journal) ? state.journal : []);
+  function jrGoalOptions() {
+    const o = [{ v: "", l: t("Üldine") }, { v: "money", l: t("Rahaline eesmärk") + (state.goalName ? ": " + state.goalName : "") }];
+    state.longGoals.filter(g => !g.done).forEach(g => o.push({ v: "long:" + g.id, l: g.text }));
+    return o;
+  }
+  function jrGoalLabel(e) {
+    if (e.goal === "money") return t("Rahaline eesmärk");
+    if (e.goal && e.goal.startsWith("long:")) { const g = state.longGoals.find(x => "long:" + x.id === e.goal); return g ? g.text : (e.goalText || t("Tuleviku eesmärk")); }
+    return "";
+  }
+  function jrStreak() {
+    const days = new Set(jrList().map(e => e.date));
+    let n = 0, i = days.has(dateStr()) ? 0 : -1;       // tänane puudumine veel ei katkesta järjestikkust
+    while (days.has(dateStr(i))) { n++; i--; }
+    return n;
+  }
+  function renderJournal() {
+    const list = jrList(), today = dateStr();
+    const weekStart = (() => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dateStr(-Math.round((new Date().setHours(0,0,0,0) - d.setHours(0,0,0,0)) / 864e5)); })();
+    const week = list.filter(e => e.date >= weekStart && e.date <= today);
+    const weekDays = new Set(week.map(e => e.date)).size;
+    document.getElementById("jrWeek").innerHTML = `${weekDays}<small>/ 7 ${esc(t("päeva sel nädalal"))}</small>`;
+    document.getElementById("jrWeekSub").textContent = tn(week.length, "{n} sissekanne sel nädalal", "{n} sissekannet sel nädalal");
+    const st = jrStreak();
+    document.getElementById("jrStreak").textContent = st;
+    document.getElementById("jrStreakLbl").textContent = st === 1 ? t("päev järjest") : t("päeva järjest");
+    const todayN = list.filter(e => e.date === today).length;
+    const tEl = document.getElementById("jrToday"); tEl.textContent = todayN ? "✓ " + todayN : t("veel tegemata"); tEl.className = "v num" + (todayN ? " good" : "");
+    document.getElementById("jrMonth").textContent = list.filter(e => e.date.slice(0, 7) === today.slice(0, 7)).length;
+    document.getElementById("jrTotal").textContent = list.length;
+    document.getElementById("journalCount").textContent = st || "";
+    // Eesmärkide valikud
+    const opts = jrGoalOptions();
+    const sel = document.getElementById("jrGoal"), cur = sel.value;
+    sel.innerHTML = opts.map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`).join("");
+    if (opts.some(o => o.v === cur)) sel.value = cur;
+    const fl = document.getElementById("jrFilter"), fcur = jrFilterVal;
+    const used = new Set(list.map(e => e.goal || ""));
+    fl.innerHTML = `<option value="*">${esc(t("Kõik"))}</option>` + opts.filter(o => used.has(o.v)).map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`).join("");
+    fl.value = jrFilterVal = [...fl.options].some(o => o.value === fcur) ? fcur : "*";
+    fl.hidden = used.size < 2;
+    // Nimekiri päevade kaupa, uuemad ees
+    const shown = list.filter(e => fl.value === "*" || (e.goal || "") === fl.value).sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
+    const wrap = document.getElementById("jrList");
+    if (!shown.length) { wrap.innerHTML = `<div class="empty">${esc(t("Päevik on veel tühi. Kirjuta, mida täna tegid, et eesmärgile lähemale jõuda."))}</div>`; return; }
+    const groups = []; shown.forEach(e => { const g = groups[groups.length - 1]; if (g && g.date === e.date) g.items.push(e); else groups.push({ date: e.date, items: [e] }); });
+    wrap.innerHTML = groups.map(g => `<div class="jr-day"><span>${esc(jrDayLabel(g.date))}</span><span class="num">${esc(fmtDate(g.date))}</span></div>` + g.items.map(e => {
+      const gl = jrGoalLabel(e);
+      return `<div class="jr-entry ${e.id === jrEditId ? "editing" : ""}" data-id="${e.id}">
+        <div class="txt" data-no-tr>${esc(e.text)}</div>
+        <button class="x" type="button" data-jr-edit="${e.id}" title="${esc(t("Muuda"))}" aria-label="${esc(t("Muuda"))}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14"><path d="M11 2.5l2.5 2.5L6 12.5H3.5V10z"/></svg></button>
+        <button class="x" type="button" data-jr-del="${e.id}" title="${esc(t("Kustuta"))}" aria-label="${esc(t("Kustuta"))}">${ICON_X}</button>
+        ${gl || e.feel ? `<div class="meta">${gl ? `<span class="jr-tag ${e.goal === "money" ? "" : "long"}" data-no-tr>◎ ${esc(gl)}</span>` : ""}${e.feel ? `<span class="jr-feel">${esc(t(FEEL[e.feel]))}</span>` : ""}</div>` : ""}
+      </div>`; }).join("")).join("");
+    if (S.lang === "en") translateDOM(document.getElementById("page-journal"));
+  }
+  const jrSyncFeel = () => document.querySelectorAll("#jrFeel [data-feel]").forEach(b => b.classList.toggle("on", +b.dataset.feel === jrFeel));
+  document.getElementById("jrFeel").addEventListener("click", e => { const b = e.target.closest("[data-feel]"); if (!b) return; jrFeel = jrFeel === +b.dataset.feel ? 0 : +b.dataset.feel; jrSyncFeel(); });
+  function jrResetForm() {
+    jrEditId = null; jrFeel = 0; jrSyncFeel();
+    document.getElementById("jrText").value = ""; document.getElementById("jrDate").value = dateStr();
+    document.getElementById("jrSubmit").textContent = t("Lisa päevikusse"); document.getElementById("jrFormTitle").textContent = t("Uus sissekanne");
+    document.getElementById("jrCancel").hidden = true;
+  }
+  document.getElementById("jrForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const text = document.getElementById("jrText").value.trim(); if (!text) return;
+    const goal = document.getElementById("jrGoal").value, date = document.getElementById("jrDate").value || dateStr();
+    const g = goal.startsWith("long:") ? state.longGoals.find(x => "long:" + x.id === goal) : null;
+    const rec = { text, date, goal, goalText: g ? g.text : "", feel: jrFeel || 0 };
+    if (jrEditId) { Object.assign(jrList().find(x => x.id === jrEditId) || {}, rec); toast(t("Sissekanne muudetud.")); }
+    else {
+      const first = !jrList().some(x => x.date === date);
+      jrList().push({ id: uid(), created: Date.now(), ...rec }); sfx.done();
+      const st = jrStreak();
+      toast(first && date === dateStr() && st > 1 ? t("Lisatud! {n} päeva järjest – hoia tempot!", { n: st }) : t("Lisatud päevikusse."));
+    }
+    save(); jrResetForm(); renderJournal();
+  });
+  document.getElementById("jrCancel").addEventListener("click", () => { jrResetForm(); renderJournal(); });
+  document.getElementById("jrFilter").addEventListener("change", e => { jrFilterVal = e.target.value; renderJournal(); });
+  document.getElementById("jrList").addEventListener("click", e => {
+    const ed = e.target.closest("[data-jr-edit]"), dl = e.target.closest("[data-jr-del]");
+    if (dl) { if (!confirm(t("Kustutan selle sissekande?"))) return; state.journal = jrList().filter(x => x.id !== dl.dataset.jrDel); if (jrEditId === dl.dataset.jrDel) jrResetForm(); save(); renderJournal(); }
+    else if (ed) {
+      const x = jrList().find(y => y.id === ed.dataset.jrEdit); if (!x) return;
+      jrEditId = x.id; jrFeel = x.feel || 0; jrSyncFeel();
+      document.getElementById("jrText").value = x.text; document.getElementById("jrDate").value = x.date;
+      const sel = document.getElementById("jrGoal"); sel.value = [...sel.options].some(o => o.value === x.goal) ? x.goal : "";
+      document.getElementById("jrSubmit").textContent = t("Salvesta muudatus"); document.getElementById("jrFormTitle").textContent = t("Muuda sissekannet");
+      document.getElementById("jrCancel").hidden = false;
+      renderJournal(); document.getElementById("jrForm").scrollIntoView({ behavior: "smooth", block: "start" }); document.getElementById("jrText").focus();
+    }
+  });
+  document.getElementById("jrDate").value = dateStr();
 
   // ---------- Kontod (Supabase) ----------
   // Seadistus: rahaeesmark/config.js (vt KONTOD.md). Kui seadistust pole, töötab äpp nagu enne – andmed on ainult selles seadmes.
@@ -3870,7 +4145,7 @@
     rebindSettings();
     localSave(); renderAll(); refreshPrices(true).then(streamSync);
   }
-  const hasLocalData = () => state.incomes.length || state.expenses.length || state.tasks.length || state.longGoals.length || (state.holdings || []).length;
+  const hasLocalData = () => state.incomes.length || state.expenses.length || state.tasks.length || state.longGoals.length || (state.holdings || []).length || (state.journal || []).length;
   async function afterLogin() {
     syncState = { status: "syncing", at: null, error: "" }; renderAccount();
     try {
@@ -4098,7 +4373,7 @@
     document.documentElement.lang = S.lang;
     document.title = t("Eesmärgid");
     applyCurrencySymbols();
-    renderMoney(); renderShort(); renderLong(); renderWorkouts(); renderSettings();
+    renderMoney(); renderShort(); renderLong(); renderWorkouts(); renderJournal(); renderSettings();
     translateDOM(document.body);
   }
   window.__schedulePush = schedulePush;
