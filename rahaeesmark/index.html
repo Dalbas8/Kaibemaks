@@ -447,6 +447,21 @@
   .ch-tip .tr b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
   .ch-tip .tr span { color: var(--muted); }
   .ch-empty[hidden], .ch-tip[hidden] { display: none; }
+  .earn-range { grid-template-columns: repeat(4, auto); }
+  .earn-range button { padding: 6px 12px; font-size: 12px; white-space: nowrap; }
+  .ch-empty { padding: 30px 16px; text-align: center; }
+  .ch-table-d { padding: 0 20px 14px; font-size: 13px; color: var(--muted); }
+  .ch-table-d summary { cursor: pointer; padding: 6px 0; }
+  .ch-table-d table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .ch-table-d td { padding: 5px 0; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .ch-table-d td.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .earn-peak-lbl { fill: var(--ink); font-size: 11px; font-weight: 600; font-family: inherit; font-variant-numeric: tabular-nums; }
+  .jr-cal .cal-d.j1 { background: rgba(74,222,128,.22); color: var(--ink); }
+  .jr-cal .cal-d.j2 { background: rgba(74,222,128,.42); color: var(--ink); }
+  .jr-cal .cal-d.j3 { background: #2F9E5B; color: #fff; }
+  .jr-cal-legend .j1 { background: rgba(74,222,128,.22); } .jr-cal-legend .j2 { background: rgba(74,222,128,.42); } .jr-cal-legend .j3 { background: #2F9E5B; }
+  .jr-cal .cal-d .nm { font-weight: 500; }
+  .jr-sel-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--accent-soft); font-size: 14px; }
   .ch-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px 28px; color: var(--muted); font-size: 13px; }
   .ch-table { border-top: 1px solid var(--line); padding: 10px 20px; font-size: 13px; color: var(--muted); }
   .ch-table summary { cursor: pointer; }
@@ -837,6 +852,25 @@
         </div>
       </div>
 
+      <!-- Teenitud raha graafik -->
+      <div class="panel" style="margin-top:20px" id="earnPanel">
+        <div class="panel-head chart-top"><h2>Millal teenisid kõige rohkem</h2>
+          <div class="seg-select earn-range" id="earnRange" role="group" aria-label="Ajavahemik">
+            <button type="button" data-er="30">30 päeva</button><button type="button" data-er="182">6 kuud</button><button type="button" data-er="365">1 aasta</button><button type="button" data-er="all">Kõik</button>
+          </div>
+        </div>
+        <div class="chart-head">
+          <div><div class="chart-change num" id="earnPeak">–</div><div class="sub-t" id="earnPeakSub"></div></div>
+          <div class="sub-t num" id="earnTotal"></div>
+        </div>
+        <div class="chart-wrap" id="earnWrap">
+          <svg id="earnChart" role="img" aria-label="Teenitud raha ajas" tabindex="0"></svg>
+          <div class="ch-tip" id="earnTip" hidden></div>
+          <div class="ch-empty note" id="earnEmpty" hidden></div>
+        </div>
+        <details class="ch-table-d"><summary>Näita tabelina</summary><div id="earnTable"></div></details>
+      </div>
+
       <div class="panel" style="margin-top:20px" id="historyPanel">
         <div class="panel-head"><h2>Varasemad eesmärgid</h2></div>
         <div id="historyList"></div>
@@ -1152,6 +1186,20 @@
         </div>
       </div>
 
+      <!-- Päeviku kalender -->
+      <div class="panel" style="margin-top:20px" id="jrCalPanel">
+        <div class="panel-head">
+          <h2 id="jrCalTitle"></h2>
+          <div class="cal-nav">
+            <button type="button" class="x" id="jrPrev" aria-label="Eelmine kuu" title="Eelmine kuu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg></button>
+            <button type="button" class="link-btn" id="jrTodayBtn">Täna</button>
+            <button type="button" class="x" id="jrNext" aria-label="Järgmine kuu" title="Järgmine kuu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg></button>
+          </div>
+        </div>
+        <div class="cal jr-cal" id="jrCal"></div>
+        <div class="cal-legend jr-cal-legend"><span>Vali päev, et näha, mida sel päeval tegid</span><i style="background:var(--track)"></i><i class="j1"></i><i class="j2"></i><i class="j3"></i><span>Rohkem sissekandeid</span></div>
+      </div>
+
       <div class="grid-2">
         <div class="panel">
           <div class="panel-head"><h2 id="jrFormTitle">Uus sissekanne</h2></div>
@@ -1188,9 +1236,11 @@
           <div class="panel-head"><h2>Sissekanded</h2>
             <select id="jrFilter" class="jr-filter" aria-label="Näita eesmärgi järgi"></select>
           </div>
+          <div id="jrSelBar"></div>
           <div id="jrList"></div>
         </div>
       </div>
+
     </section>
 
     <!-- ================= TRENNID ================= -->
@@ -1389,6 +1439,7 @@
 <script>
   // ---------- Andmed ----------
   const KEY = "rahaEesmarkApp_v1";
+  var earnReady = false;   // teenitud raha graafik on valmis alles pärast oma mooduli laadimist
   const css = getComputedStyle(document.documentElement);
   const COLOR_VARS = ["--c1", "--c2", "--c3", "--c4", "--c5", "--c6"];
   const color = i => `var(${COLOR_VARS[i % COLOR_VARS.length]})`;
@@ -1564,7 +1615,15 @@
     "{n} sissekanne sel nädalal": "{n} entry this week", "{n} sissekannet sel nädalal": "{n} entries this week", "veel tegemata": "not yet",
     "Päevik on veel tühi. Kirjuta, mida täna tegid, et eesmärgile lähemale jõuda.": "Your journal is empty. Write what you did today to get closer to your goal.",
     "Sissekanne muudetud.": "Entry updated.", "Lisatud päevikusse.": "Added to your journal.", "Lisatud! {n} päeva järjest – hoia tempot!": "Added! {n} days in a row – keep it up!",
-    "Kustutan selle sissekande?": "Delete this entry?", "Eraldi": "Separate", "Investeeringud ja rahaline eesmärk": "Investments and money goal",
+    "Kustutan selle sissekande?": "Delete this entry?",
+    "Millal teenisid kõige rohkem": "When you earned the most", "30 päeva": "30 days", "6 kuud": "6 months", "1 aasta": "1 year", "Ajavahemik": "Time range",
+    "Teenitud raha ajas": "Money earned over time", "Näita tabelina": "Show as table", "viimased 30 päeva": "last 30 days",
+    "päeva summa": "daily total", "nädala summa": "weekly total", "kuu summa": "monthly total", "Kokku {x} · {p}": "Total {x} · {p}", "Tipp": "Peak", "Teenitud": "Earned",
+    "Kõige rohkem teenisid: {d}": "You earned the most: {d}", "Selles ajavahemikus sissetulekuid pole.": "No income in this period.",
+    "Lisa sissetulek, et näha, millal teenisid kõige rohkem.": "Add income to see when you earned the most.",
+    "Näitan päeva": "Showing", "Näita kõiki": "Show all", "Vali päev, et näha, mida sel päeval tegid": "Pick a day to see what you did", "Rohkem sissekandeid": "More entries",
+    "Sel päeval sissekandeid pole. Saad selle päeva kohta kirjutada vasakult – kuupäev on juba valitud.": "No entries on this day. You can write about it on the left – the date is already set.",
+    "Eraldi": "Separate", "Investeeringud ja rahaline eesmärk": "Investments and money goal",
     "Portfelli väärtus läheb rahalise eesmärgi arvestusse": "Portfolio value counts toward the money goal", "Portfell on eesmärgist eraldi": "Portfolio is kept separate from the goal",
     "Investeeringud on eesmärgist eraldi – portfell ({x}) ei lähe rahalise eesmärgi arvestusse.": "Investments are separate – the portfolio ({x}) doesn't count toward your money goal.",
     "Vajuta „Eesmärgi sees“, et lisada portfell eesmärgi hulka.": "Tap “In goal” to count the portfolio toward your goal.",
@@ -1765,6 +1824,7 @@
     window.scrollTo(0, 0);
     if (name === "workouts" && typeof renderWkChart === "function") renderWkChart();   // mõõdud on teada alles nähtaval lehel
     if (name === "invest" && typeof renderChart === "function") renderChart();
+    if (name === "money" && earnReady) renderEarnChart();
   }
   nav.querySelectorAll("button").forEach(b => b.onclick = () => showPage(b.dataset.page));
   document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) showPage(g.dataset.goto); });
@@ -1809,6 +1869,7 @@
     renderForecast(net, goal);
     renderMonths(goal);
     renderHistory();
+    if (earnReady) renderEarnChart();
     renderInvest();
 
     document.getElementById("goalInput").value = state.goal;
@@ -3927,7 +3988,7 @@
   // ---------- Päevik ----------
   // Igapäevased sissekanded: mida tegid, et eesmärgile lähemale jõuda. Võib siduda rahalise või tuleviku eesmärgiga.
   const FEEL = { 1: "Raske", 2: "Okei", 3: "Hästi", 4: "Super" };
-  let jrEditId = null, jrFeel = 0, jrFilterVal = "*";
+  let jrEditId = null, jrFeel = 0, jrFilterVal = "*", jrMonth = null, jrSel = null;
   const jrDayLabel = d => d === dateStr() ? t("Täna") : d === dateStr(-1) ? t("Eile")
     : S.lang === "et" ? WEEKDAYS[parseDate(d).getDay()] : parseDate(d).toLocaleDateString(LOC, { weekday: "long" });
   const jrList = () => (state.journal = Array.isArray(state.journal) ? state.journal : []);
@@ -3972,10 +4033,14 @@
     fl.innerHTML = `<option value="*">${esc(t("Kõik"))}</option>` + opts.filter(o => used.has(o.v)).map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`).join("");
     fl.value = jrFilterVal = [...fl.options].some(o => o.value === fcur) ? fcur : "*";
     fl.hidden = used.size < 2;
+    renderJrCalendar();
+    // Valitud päev (kalendrist)
+    const bar = document.getElementById("jrSelBar");
+    bar.innerHTML = jrSel ? `<div class="jr-sel-bar"><span>${esc(t("Näitan päeva"))} <b>${esc(fmtLongDay(jrSel))}</b></span><button type="button" class="link-btn" id="jrShowAll">${esc(t("Näita kõiki"))}</button></div>` : "";
     // Nimekiri päevade kaupa, uuemad ees
-    const shown = list.filter(e => fl.value === "*" || (e.goal || "") === fl.value).sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
+    const shown = list.filter(e => (fl.value === "*" || (e.goal || "") === fl.value) && (!jrSel || e.date === jrSel)).sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
     const wrap = document.getElementById("jrList");
-    if (!shown.length) { wrap.innerHTML = `<div class="empty">${esc(t("Päevik on veel tühi. Kirjuta, mida täna tegid, et eesmärgile lähemale jõuda."))}</div>`; return; }
+    if (!shown.length) { wrap.innerHTML = `<div class="empty">${esc(jrSel ? t("Sel päeval sissekandeid pole. Saad selle päeva kohta kirjutada vasakult – kuupäev on juba valitud.") : t("Päevik on veel tühi. Kirjuta, mida täna tegid, et eesmärgile lähemale jõuda."))}</div>`; if (S.lang === "en") translateDOM(document.getElementById("page-journal")); return; }
     const groups = []; shown.forEach(e => { const g = groups[groups.length - 1]; if (g && g.date === e.date) g.items.push(e); else groups.push({ date: e.date, items: [e] }); });
     wrap.innerHTML = groups.map(g => `<div class="jr-day"><span>${esc(jrDayLabel(g.date))}</span><span class="num">${esc(fmtDate(g.date))}</span></div>` + g.items.map(e => {
       const gl = jrGoalLabel(e);
@@ -3987,11 +4052,46 @@
       </div>`; }).join("")).join("");
     if (S.lang === "en") translateDOM(document.getElementById("page-journal"));
   }
+  const fmtLongDay = d => { const s = parseD(d).toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long", year: "numeric" }); return s.charAt(0).toUpperCase() + s.slice(1); };
+  function renderJrCalendar() {
+    if (!jrMonth) jrMonth = dateStr().slice(0, 7);
+    const [y, m] = jrMonth.split("-").map(Number), first = new Date(y, m - 1, 1), today = dateStr();
+    const ttl = first.toLocaleDateString(LOC, { month: "long", year: "numeric" });
+    document.getElementById("jrCalTitle").textContent = ttl.charAt(0).toUpperCase() + ttl.slice(1);
+    document.getElementById("jrNext").disabled = jrMonth >= today.slice(0, 7);
+    const byDay = {}; jrList().forEach(e => (byDay[e.date] = byDay[e.date] || []).push(e));
+    const start = addDays(isoD(first), -((first.getDay() + 6) % 7));
+    const days = []; for (let i = 0; i < 42; i++) days.push(addDays(start, i));
+    while (days.length > 35 && days[days.length - 7].slice(0, 7) !== jrMonth) days.splice(-7);
+    const wd = Array.from({ length: 7 }, (_, i) => parseD(addDays(start, i)).toLocaleDateString(LOC, { weekday: "short" }));
+    document.getElementById("jrCal").innerHTML =
+      wd.map(d => `<div class="cal-wd">${esc(d.replace(".", ""))}</div>`).join("") +
+      days.map(d => {
+        const l = byDay[d] || [], out = d.slice(0, 7) !== jrMonth, fut = d > today;
+        const lvl = !l.length ? "" : l.length === 1 ? "j1" : l.length === 2 ? "j2" : "j3";
+        const lab = fmtLongDay(d) + (l.length ? ": " + l.map(e => e.text).join(" · ").slice(0, 160) : "");
+        return `<button type="button" class="cal-d ${lvl} ${out ? "out" : ""} ${d === today ? "today" : ""} ${d === jrSel ? "sel" : ""}" data-jday="${d}" ${fut ? "disabled" : ""} aria-label="${esc(lab)}" title="${esc(lab)}" data-no-tr>
+          <span class="top"><span class="n">${parseD(d).getDate()}</span>${l.length > 1 ? `<span class="m num">${l.length}×</span>` : ""}</span>
+          ${l.length ? `<span class="nm">${esc(l[0].text.split("\n")[0])}</span>` : ""}</button>`;
+      }).join("");
+  }
+  document.getElementById("jrCal").addEventListener("click", e => {
+    const b = e.target.closest("[data-jday]"); if (!b || b.disabled) return;
+    jrSel = jrSel === b.dataset.jday ? null : b.dataset.jday;
+    if (jrSel && !jrEditId) document.getElementById("jrDate").value = jrSel;
+    renderJournal();
+    if (jrSel && window.innerWidth < 860) document.getElementById("jrSelBar").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  const jrShiftMonth = n => { const [y, m] = jrMonth.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); jrMonth = isoD(d).slice(0, 7); renderJournal(); };
+  document.getElementById("jrPrev").addEventListener("click", () => jrShiftMonth(-1));
+  document.getElementById("jrNext").addEventListener("click", () => jrShiftMonth(1));
+  document.getElementById("jrTodayBtn").addEventListener("click", () => { jrMonth = dateStr().slice(0, 7); jrSel = dateStr(); document.getElementById("jrDate").value = jrSel; renderJournal(); });
+  document.getElementById("jrSelBar").addEventListener("click", e => { if (e.target.closest("#jrShowAll")) { jrSel = null; document.getElementById("jrDate").value = dateStr(); renderJournal(); } });
   const jrSyncFeel = () => document.querySelectorAll("#jrFeel [data-feel]").forEach(b => b.classList.toggle("on", +b.dataset.feel === jrFeel));
   document.getElementById("jrFeel").addEventListener("click", e => { const b = e.target.closest("[data-feel]"); if (!b) return; jrFeel = jrFeel === +b.dataset.feel ? 0 : +b.dataset.feel; jrSyncFeel(); });
   function jrResetForm() {
     jrEditId = null; jrFeel = 0; jrSyncFeel();
-    document.getElementById("jrText").value = ""; document.getElementById("jrDate").value = dateStr();
+    document.getElementById("jrText").value = ""; document.getElementById("jrDate").value = jrSel || dateStr();
     document.getElementById("jrSubmit").textContent = t("Lisa päevikusse"); document.getElementById("jrFormTitle").textContent = t("Uus sissekanne");
     document.getElementById("jrCancel").hidden = true;
   }
@@ -4026,6 +4126,107 @@
     }
   });
   document.getElementById("jrDate").value = dateStr();
+
+  // ---------- Teenitud raha graafik (rahalise eesmärgi lehel) ----------
+  // Üks joon: sissetulekud perioodi kaupa (päev / nädal / kuu), lõpeb tänasega. Suurim periood on märgitud.
+  let earnRange = (() => { try { return localStorage.getItem("rahaEesmarkApp_earnRange") || "182"; } catch (e) { return "182"; } })(), earnPts = [], earnGeo = null;
+  const EARN_LBL = { "30": "viimased 30 päeva", "182": "viimased 6 kuud", "365": "viimane aasta", "all": "kogu aeg" };
+  function earnBuckets() {
+    const entries = state.incomes.flatMap(i => (i.entries || []).map(e => ({ amount: +e.amount || 0, date: e.date, note: i.note }))).filter(e => e.date && e.amount > 0);
+    const today = dateStr();
+    const firstDate = entries.reduce((m, e) => e.date < m ? e.date : m, today);
+    const startD = earnRange === "all" ? firstDate : addDays(today, -(+earnRange - 1));
+    const spanDays = Math.round((parseD(today) - parseD(startD)) / 864e5) + 1;
+    const unit = earnRange === "30" || (earnRange === "all" && spanDays <= 45) ? "day" : earnRange === "182" || (earnRange === "all" && spanDays <= 270) ? "week" : "month";
+    const keyOf = d => unit === "day" ? d : unit === "week" ? addDays(d, -((parseD(d).getDay() + 6) % 7)) : d.slice(0, 7) + "-01";
+    const buckets = []; const idx = {};
+    for (let k = keyOf(startD); k <= today; k = unit === "day" ? addDays(k, 1) : unit === "week" ? addDays(k, 7) : isoD(new Date(+k.slice(0, 4), +k.slice(5, 7), 1))) { idx[k] = buckets.length; buckets.push({ k, v: 0, items: [] }); }
+    entries.filter(e => e.date >= startD && e.date <= today).forEach(e => { const b = buckets[idx[keyOf(e.date)]]; if (b) { b.v += e.amount; b.items.push(e); } });
+    return { buckets, unit, any: entries.length > 0 };
+  }
+  function earnLabel(b, unit, long) {
+    const d = parseD(b.k);
+    if (unit === "day") return d.toLocaleDateString(LOC, long ? { weekday: "short", day: "numeric", month: "long" } : { day: "numeric", month: "short" });
+    if (unit === "week") { const e = parseD(addDays(b.k, 6)); return long ? d.toLocaleDateString(LOC, { day: "numeric", month: "short" }) + " – " + e.toLocaleDateString(LOC, { day: "numeric", month: "short" }) : d.toLocaleDateString(LOC, { day: "numeric", month: "short" }); }
+    return d.toLocaleDateString(LOC, long ? { month: "long", year: "numeric" } : { month: "short" });
+  }
+  function renderEarnChart() {
+    const wrap = document.getElementById("earnWrap"), svg = document.getElementById("earnChart"), tip = document.getElementById("earnTip"), empty = document.getElementById("earnEmpty");
+    document.querySelectorAll("#earnRange [data-er]").forEach(b => b.classList.toggle("on", b.dataset.er === earnRange));
+    const { buckets, unit, any } = earnBuckets(); earnPts = buckets;
+    const total = buckets.reduce((s, b) => s + b.v, 0);
+    const peak = buckets.reduce((m, b) => b.v > (m ? m.v : 0) ? b : m, null);
+    document.getElementById("earnTotal").textContent = t("Kokku {x} · {p}", { x: euro(round2(total)), p: t(EARN_LBL[earnRange]) });
+    const tbl = document.getElementById("earnTable");
+    if (!peak) {
+      svg.innerHTML = ""; tip.hidden = true; earnGeo = null; empty.hidden = false;
+      empty.textContent = any ? t("Selles ajavahemikus sissetulekuid pole.") : t("Lisa sissetulek, et näha, millal teenisid kõige rohkem.");
+      document.getElementById("earnPeak").textContent = "–"; document.getElementById("earnPeakSub").textContent = ""; tbl.innerHTML = "";
+      return;
+    }
+    empty.hidden = true;
+    document.getElementById("earnPeak").textContent = euro(round2(peak.v));
+    document.getElementById("earnPeakSub").textContent = t("Kõige rohkem teenisid: {d}", { d: earnLabel(peak, unit, true) }) + " · " + t({ day: "päeva summa", week: "nädala summa", month: "kuu summa" }[unit]);
+    // Geomeetria
+    const W = Math.max(280, wrap.clientWidth), H = W < 520 ? 190 : 230;
+    const padL = W < 520 ? 46 : 58, padR = W < 520 ? 12 : 18, padT = 22, padB = 26;
+    const yt = niceTicks(0, Math.max(peak.v * 1.08, 1), 4), y1 = yt[yt.length - 1];
+    const n = buckets.length;
+    const X = i => padL + (n === 1 ? 0.5 : i / (n - 1)) * (W - padL - padR);
+    const Y = v => padT + (1 - v / (y1 || 1)) * (H - padT - padB);
+    earnGeo = { X, Y, W, H, padL, padR, padT, padB, n, unit };
+    const line = buckets.map((b, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(b.v).toFixed(1)).join("");
+    const area = line + `L${X(n - 1).toFixed(1)},${(H - padB).toFixed(1)}L${X(0).toFixed(1)},${(H - padB).toFixed(1)}Z`;
+    const nX = Math.min(n, W < 520 ? 3 : 5), xi = nX < 2 ? [0] : Array.from({ length: nX }, (_, i) => Math.round((n - 1) * i / (nX - 1)));
+    const pi = buckets.indexOf(peak), px = X(pi), py = Y(peak.v);
+    const lblAnchor = px > W - 90 ? "end" : px < padL + 60 ? "start" : "middle";
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+    svg.innerHTML = `
+      <g class="grid">${yt.map(v => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`).join("")}</g>
+      <g class="ylab">${yt.map(v => `<text x="${padL - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${fmtAxisEur(v)}</text>`).join("")}</g>
+      <g class="xlab">${xi.map((i, j) => `<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="${nX < 2 ? "middle" : j === 0 ? "start" : j === nX - 1 ? "end" : "middle"}">${esc(earnLabel(buckets[i], unit, false))}</text>`).join("")}</g>
+      <path d="${area}" fill="${CH.v}" fill-opacity=".10"/>
+      <path d="${line}" fill="none" stroke="${CH.v}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${CH.v}" stroke="var(--panel)" stroke-width="2"/>
+      <text class="earn-peak-lbl" x="${px.toFixed(1)}" y="${(py - 10).toFixed(1)}" text-anchor="${lblAnchor}">${esc(t("Tipp"))} ${esc(euro(round2(peak.v)))}</text>
+      <g id="earnHover" style="display:none"><line class="cross" y1="${padT}" y2="${H - padB}"/><circle r="4.5" fill="${CH.v}" stroke="var(--panel)" stroke-width="2"/></g>`;
+    tbl.innerHTML = `<table><tbody>${buckets.filter(b => b.v > 0).slice().reverse().map(b => `<tr><td>${esc(earnLabel(b, unit, true))}</td><td class="r">${esc(euro(round2(b.v)))}</td></tr>`).join("")}</tbody></table>`;
+  }
+  function earnHover(clientX) {
+    if (!earnGeo || !earnPts.length) return;
+    const svg = document.getElementById("earnChart"), r = svg.getBoundingClientRect(), g = earnGeo;
+    const x = (clientX - r.left) * (g.W / r.width);
+    const i = Math.max(0, Math.min(g.n - 1, Math.round((x - g.padL) / ((g.W - g.padL - g.padR) / Math.max(1, g.n - 1)))));
+    showEarnAt(i);
+  }
+  function showEarnAt(i) {
+    const g = earnGeo, b = earnPts[i], hv = document.getElementById("earnHover"), tip = document.getElementById("earnTip"); if (!g || !b || !hv) return;
+    const x = g.X(i), y = g.Y(b.v);
+    hv.style.display = ""; hv.querySelector("line").setAttribute("x1", x); hv.querySelector("line").setAttribute("x2", x);
+    hv.querySelector("circle").setAttribute("cx", x); hv.querySelector("circle").setAttribute("cy", y);
+    const top = b.items.slice().sort((a, c) => c.amount - a.amount).slice(0, 3);
+    tip.innerHTML = `<div class="th">${esc(earnLabel(b, g.unit, true))}</div><div class="tr"><span>${esc(t("Teenitud"))}</span><b>${esc(euro(round2(b.v)))}</b></div>` +
+      top.map(e => `<div class="tr"><span data-no-tr>${esc(e.note || t("Sissetulek"))}</span><b>${esc(euro(round2(e.amount)))}</b></div>`).join("");
+    tip.hidden = false;
+    const wr = document.getElementById("earnWrap").getBoundingClientRect(), sr = document.getElementById("earnChart").getBoundingClientRect();
+    const px = (sr.left - wr.left) + x * (sr.width / g.W);
+    tip.style.left = Math.max(4, Math.min(wr.width - tip.offsetWidth - 4, px + (px > wr.width / 2 ? -tip.offsetWidth - 12 : 12))) + "px";
+    earnSel = i;
+  }
+  let earnSel = null;
+  const earnSvg = document.getElementById("earnChart");
+  earnSvg.addEventListener("pointermove", e => earnHover(e.clientX));
+  earnSvg.addEventListener("pointerdown", e => earnHover(e.clientX));
+  earnSvg.addEventListener("pointerleave", () => { document.getElementById("earnTip").hidden = true; const hv = document.getElementById("earnHover"); if (hv) hv.style.display = "none"; });
+  earnSvg.addEventListener("keydown", e => {
+    if (!earnPts.length || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return; e.preventDefault();
+    const i = earnSel == null ? earnPts.length - 1 : e.key === "ArrowLeft" ? earnSel - 1 : e.key === "ArrowRight" ? earnSel + 1 : e.key === "Home" ? 0 : earnPts.length - 1;
+    showEarnAt(Math.max(0, Math.min(earnPts.length - 1, i)));
+  });
+  earnSvg.addEventListener("blur", () => { document.getElementById("earnTip").hidden = true; const hv = document.getElementById("earnHover"); if (hv) hv.style.display = "none"; earnSel = null; });
+  document.getElementById("earnRange").addEventListener("click", e => { const b = e.target.closest("[data-er]"); if (!b) return; earnRange = b.dataset.er; try { localStorage.setItem("rahaEesmarkApp_earnRange", earnRange); } catch (_) {} renderEarnChart(); });
+  window.addEventListener("resize", () => { if (document.getElementById("page-money").classList.contains("active")) renderEarnChart(); });
+  earnReady = true;
 
   // ---------- Kontod (Supabase) ----------
   // Seadistus: rahaeesmark/config.js (vt KONTOD.md). Kui seadistust pole, töötab äpp nagu enne – andmed on ainult selles seadmes.
