@@ -36,6 +36,26 @@ Ava **Authentication → Sign In / Providers → Email**:
 
 Ava **Authentication → URL Configuration** ja pane **Site URL** väärtuseks oma äpi aadress:
 `https://dalbas8.github.io/Kaibemaks/rahaeesmark/`
+Lisa sama aadress ka **Redirect URLs** alla (vajalik Google'iga sisselogimiseks).
+
+### 3b. Google'iga (Gmail) sisselogimine
+Nii saab sisse logida nupuga **„Jätka Google'iga”**, ilma eraldi parooli loomata.
+
+1. Ava [Google Cloud Console](https://console.cloud.google.com/) → loo uus projekt (nt „Eesmärgid”).
+2. **APIs & Services → OAuth consent screen**: vali **External**, täida äpi nimi ja oma e-post, salvesta.
+   Lisa end **Test users** alla (või vajuta **Publish app**, et kõik saaksid sisse logida).
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
+   - **Application type:** Web application
+   - **Authorized JavaScript origins:** `https://dalbas8.github.io`
+   - **Authorized redirect URIs:** `https://SINU-PROJEKT.supabase.co/auth/v1/callback`
+     (täpse aadressi näed Supabase'is Google'i seadete juures – „Callback URL”).
+4. Kopeeri **Client ID** ja **Client secret**.
+5. Supabase: **Authentication → Sign In / Providers → Google** → lülita sisse, kleebi Client ID ja Client secret, salvesta.
+
+Valmis. Sisselogimine jääb meelde („Jäta mind meelde” on vaikimisi sees): järgmine kord ja teises seadmes
+piisab, kui vajutad uuesti „Jätka Google'iga” – andmed tulevad kontolt.
+
+> Google'i **Client secret** pannakse ainult Supabase'i, mitte äpi faili ega kellelegi saata.
 
 ## 4. Pane andmed faili `config.js`
 Ava **Project Settings → API** (või **Data API**) ja kopeeri:

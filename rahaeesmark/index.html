@@ -248,6 +248,8 @@
   .acct-row { display: flex; align-items: center; gap: 14px; }
   .avatar { width: 40px; height: 40px; background: var(--accent); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
   .acct-mail { font-weight: 600; word-break: break-all; }
+  .acct-name { font-weight: 700; font-size: 15px; }
+  .acct-name + .acct-mail { font-weight: 400; font-size: 13px; color: var(--ink-2); }
   .sync-status { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .sync-status.error { color: var(--warm); }
   .sync-status.ok::before { content: "● "; color: var(--accent); }
@@ -552,6 +554,11 @@
   .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line-strong); }
   .btn.ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   .btn.sm { padding: 7px 12px; font-size: 12px; }
+  .btn-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background: #fff; color: #1f1f1f; border: 1px solid #dadce0; font-weight: 600; }
+  .btn-google:hover { background: #f2f2f2; }
+  .btn-google svg { width: 18px; height: 18px; flex: none; }
+  .or-line { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: var(--muted); font-size: 12px; }
+  .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   .link-btn { all: unset; cursor: pointer; font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
   .link-btn:hover { color: var(--danger); }
 
@@ -1752,7 +1759,10 @@
     "Teavitused on brauseris keelatud. Luba need brauseri aadressiriba lukuikoonilt – seni näidatakse meeldetuletusi äpi sees.": "Notifications are blocked in your browser. Allow them via the lock icon in the address bar – until then reminders are shown inside the app.",
 
     // Konto
-    "Konto": "Account", "Jäta mind meelde": "Remember me", "Andmed uuendati teisest seadmest.": "Data updated from another device.",
+    "Konto": "Account", "Jäta mind meelde": "Remember me",
+    "Jätka Google'iga": "Continue with Google", "või e-postiga": "or with email", "Google'iga sisselogimine ebaõnnestus.": "Google sign-in failed.",
+    "Sisse logitud Google'iga: {e}": "Signed in with Google: {e}",
+    "Google'iga (Gmail) sisselogimine tuleb sisse, kui Supabase'is on Google lubatud – vt KONTOD.md.": "Google (Gmail) sign-in becomes available once Google is enabled in Supabase – see KONTOD.md.", "Andmed uuendati teisest seadmest.": "Data updated from another device.",
     "Muudatused salvestatakse kontole automaatselt. Teises seadmes (nt telefonis) ava sama leht ja logi sama kontoga sisse – näed samu andmeid.": "Changes are saved to your account automatically. On another device (e.g. your phone) open the same page and sign in with the same account – you'll see the same data.",
     "Finnhubi API võti jääb ainult sellesse seadmesse.": "The Finnhub API key stays on this device only.",
     "Konto menüü": "Account menu", "Konto seaded": "Account settings", "Sulge": "Close", "Sisse logitud": "Signed in", "Pole sisse logitud": "Not signed in",
@@ -3533,6 +3543,7 @@
   const ICON_GRIP = '<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/></svg>';
   const ICON_LATER = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3" width="9" height="9.5"/><path d="M1.5 6h9M4 1.5v3M8 1.5v3"/><path d="M10.5 9.5h4M12.5 7.5l2 2-2 2"/></svg>';
   const ICON_CLOCK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" width="11" height="11" style="vertical-align:-1px;margin-right:4px"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>';
+  const GOOGLE_G = `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.4 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
   const ICON_BELL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" width="11" height="11" style="vertical-align:-1px;margin-right:4px"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.5H3zM6.5 14a1.5 1.5 0 0 0 3 0"/></svg>';
   // Järjekord: iga ülesanne kannab välja "order"; vanadel andmetel seda pole, siis jääb lisamise järjekord.
   state.tasks.forEach((tk, i) => { if (tk.order == null) tk.order = i; });
@@ -4385,6 +4396,41 @@
     } catch (e) { syncState = { status: "error", at: null, error: e.message }; }
     renderAccount();
   }
+  // ---- Google (Gmail) sisselogimine: Supabase OAuth ----
+  // Nupp suunab Google'i lehele; pärast nõustumist tuleb kasutaja siia tagasi ja URL-i lõpus (#access_token=…) on sessioon.
+  // "Jäta mind meelde" on vaikimisi sees: värskendusvõtmega püsib sisselogimine ka pärast brauseri sulgemist.
+  const OAUTH_REM = "rahaEesmarkApp_oauthRemember";
+  function rememberPref() { try { return localStorage.getItem(OAUTH_REM) !== "0"; } catch (e) { return true; } }
+  function googleLogin(remember) {
+    const c = sbConf(); if (!c) { toast(t("Kontod pole seadistatud.")); return; }
+    try { localStorage.setItem(OAUTH_REM, remember ? "1" : "0"); } catch (e) {}
+    const back = location.origin + location.pathname;
+    location.assign(`${c.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(back)}`);
+  }
+  async function handleOAuthReturn() {
+    const h = location.hash || "";
+    if (!/access_token=|error_description=|error=/.test(h)) return false;
+    const q = new URLSearchParams(h.slice(1));
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    if (!q.get("access_token")) {
+      const m = q.get("error_description") || q.get("error") || "";
+      toast(t("Google'iga sisselogimine ebaõnnestus.") + (m ? " " + m.replace(/\+/g, " ") : ""));
+      return false;
+    }
+    const c = sbConf(); if (!c) return false;
+    const tok = { access_token: q.get("access_token"), refresh_token: q.get("refresh_token") || "", token_type: q.get("token_type") || "bearer",
+                  expires_in: +q.get("expires_in") || 3600, expires_at: +q.get("expires_at") || 0 };
+    try {
+      const r = await fetch(c.url + "/auth/v1/user", { headers: { apikey: c.key, Authorization: "Bearer " + tok.access_token } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      tok.user = await r.json();
+    } catch (e) { toast(t("Google'iga sisselogimine ebaõnnestus.") + " " + e.message); return false; }
+    if (!tok.expires_at) delete tok.expires_at;
+    setSession(withExpiry(tok), rememberPref());
+    await afterLogin();
+    toast(t("Sisse logitud Google'iga: {e}", { e: tok.user?.email || "" }));
+    return true;
+  }
   async function startupSync() {
     if (!session || !sbConf()) return;
     await syncFromRemote(true);
@@ -4468,6 +4514,7 @@
         <p class="note">${esc(t("Konto abil on sinu andmed turvaliselt pilves ja saad neid kasutada mitmes seadmes. Sõbrad saavad luua oma konto – igaüks näeb ainult enda andmeid."))}</p>
         <p class="note">${esc(t("Kontode jaoks on vaja tasuta Supabase'i andmebaasi. Lehe omanik seadistab selle ühe korra (umbes 5 minutit) – juhend on failis KONTOD.md."))}</p>
         <p class="note">${esc(t("Seni hoitakse andmeid ainult selles seadmes."))}</p>
+        <p class="note">${esc(t("Google'iga (Gmail) sisselogimine tuleb sisse, kui Supabase'is on Google lubatud – vt KONTOD.md."))}</p>
         <details class="manual"><summary>${esc(t("Mul on Supabase'i andmed – sisesta need siia"))}</summary>
           <form id="${p}sbForm" data-form="sb" style="margin-top:12px">
             <div class="field"><label for="${p}sbUrl">Project URL</label><input id="${p}sbUrl" data-f="url" type="url" placeholder="https://xxxx.supabase.co" required spellcheck="false"></div>
@@ -4477,11 +4524,13 @@
           </form></details>`;
     if (!session) return `
         <div class="seg-select tabs2" id="${p}authTabs" data-tabs><button type="button" data-m="login" class="${authMode === "login" ? "on" : ""}">${esc(t("Logi sisse"))}</button><button type="button" data-m="signup" class="${authMode === "signup" ? "on" : ""}">${esc(t("Loo konto"))}</button></div>
-        <form id="${p}authForm" data-form="auth" style="margin-top:16px">
+        <button class="btn btn-google" type="button" data-act="google" id="${p}googleBtn" style="margin-top:16px">${GOOGLE_G}<span>${esc(t("Jätka Google'iga"))}</span></button>
+        <div class="or-line">${esc(t("või e-postiga"))}</div>
+        <form id="${p}authForm" data-form="auth">
           <div class="field"><label for="${p}authEmail">${esc(t("E-post"))}</label><input id="${p}authEmail" data-f="email" type="email" autocomplete="email" required></div>
           <div class="field"><label for="${p}authPw">${esc(t("Parool"))}</label><input id="${p}authPw" data-f="pw" type="password" minlength="6" autocomplete="${authMode === "signup" ? "new-password" : "current-password"}" required>
             ${authMode === "signup" ? `<span class="note" style="margin:0">${esc(t("Vähemalt 6 tähemärki."))}</span>` : ""}</div>
-          <label class="remember"><input type="checkbox" data-f="remember" id="${p}remember" checked> ${esc(t("Jäta mind meelde"))}</label>
+          <label class="remember"><input type="checkbox" data-f="remember" id="${p}remember" ${rememberPref() ? "checked" : ""}> ${esc(t("Jäta mind meelde"))}</label>
           <button class="btn block" type="submit" id="${p}authBtn" data-f="btn">${esc(authMode === "signup" ? t("Loo konto") : t("Logi sisse"))}</button>
           ${authMode === "login" ? `<button class="link-btn" type="button" id="${p}forgotPw" data-act="forgot" style="margin-top:12px">${esc(t("Unustasid parooli?"))}</button>` : ""}
           <div class="inv-msg" id="${p}authMsg" data-f="msg"></div>
@@ -4489,7 +4538,7 @@
         <p class="note" style="margin-top:14px">${esc(t("Kui lood konto, laaditakse selle seadme andmed sinu kontole."))}</p>`;
     return `
         <div class="acct-row"><div class="avatar">${esc((session.user?.email || "?")[0].toUpperCase())}</div>
-          <div><div class="acct-mail">${esc(session.user?.email || "")}</div><div class="sync-status" id="${p}syncStatus" data-sync></div></div></div>
+          <div>${session.user?.user_metadata?.full_name ? `<div class="acct-name" data-no-tr>${esc(session.user.user_metadata.full_name)}</div>` : ""}<div class="acct-mail">${esc(session.user?.email || "")}</div><div class="sync-status" id="${p}syncStatus" data-sync></div></div></div>
         <div style="display:flex; gap:12px; margin-top:16px; flex-wrap:wrap">
           <button class="btn ghost sm" type="button" id="${p}syncNow" data-act="sync">${esc(t("Sünkrooni kohe"))}</button>
           <button class="btn ghost sm" type="button" id="${p}logout" data-act="logout">${esc(t("Logi välja"))}</button>
@@ -4514,6 +4563,7 @@
       if (tab) { authMode = tab.dataset.m; renderAccount(); f("email")?.focus(); return; }
       const act = e.target.closest("[data-act]")?.dataset.act;
       if (act === "logout") { await doLogout(); return; }
+      if (act === "google") { googleLogin(f("remember") ? f("remember").checked : true); return; }
       if (act === "sync") { await syncFromRemote(); return; }
       if (act === "forgot") {
         const email = f("email").value.trim(), msg = f("msg");
@@ -4608,7 +4658,7 @@
   autoRoll();
   ensureRoutines();
   checkReminders();
-  startupSync();
+  handleOAuthReturn().then(done => { if (!done) startupSync(); });
   // Reaalajas hinnad: uuenda kohe avamisel ja seejärel iga minuti tagant, kui leht on lahti.
   // (Taustal olevat vahelehte ei uuendata, et API päringuid kokku hoida; tagasi tulles uuendatakse kohe.)
   const LIVE_MS = 60 * 1000;
